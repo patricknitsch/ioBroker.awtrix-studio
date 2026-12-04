@@ -1,24 +1,31 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: "/"
+    directories:
+      - "/"
+      - "/src-tab"
     schedule:
-      interval: monthly
-      day: 16
-      time: "00:05"
+      interval: cron
+      cronjob: "37 3 19 * *"
       timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 15
     assignees:
       - patricknitsch
     versioning-strategy: increase
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
-      day: 16
-      time: "00:05"
+      interval: cron
+      cronjob: "37 3 19 * *"
       timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 15
     assignees:
       - patricknitsch

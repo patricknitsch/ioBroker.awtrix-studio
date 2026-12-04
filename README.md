@@ -66,7 +66,7 @@ MIT License
 
 Copyright (c) 2026 patricknitsch <patricknitsch@web.de>
 
-Based on Awtrix Studio for Home Assistant, Copyright (c) 2026 3615nulsi, MIT License.
+Based on [Awtrix Studio for Home Assistant](https://github.com/3615nulsi/ha-awtrix-studio) by 3615nulsi, MIT License (see LICENSE).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
