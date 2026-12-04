@@ -59,6 +59,7 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 - (patricknitsch) Image library: GIFs and JPEGs kept once per instance (button Images in the studio tab), used in templates with `image('name')`, filled from files or the LaMetric gallery; the simulated preview draws inline icons
 - (patricknitsch) A notification is rendered 500 ms after its trigger, so that states written in the same update (e.g. hass attributes after the state) are read
 - (patricknitsch) Template helper `display()`: the screen of the clock rendering it (`{width, height}`), so one app can suit a 32 x 8 and a 64 x 8 clock; apps are rendered again when a clock reports its size
+- (patricknitsch) New logo (from the awtrix-ng adapter)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
@@ -68,7 +69,7 @@ MIT License
 
 Copyright (c) 2026 patricknitsch <patricknitsch@web.de>
 
-Based on [Awtrix Studio for Home Assistant](https://github.com/3615nulsi/ha-awtrix-studio) by 3615nulsi, MIT License (see LICENSE).
+Based on [Awtrix Studio for Home Assistant](https://github.com/3615nulsi/ha-awtrix-studio) by 3615nulsi; the logo is taken from [ioBroker.awtrix-ng](https://github.com/klein0r/ioBroker.awtrix-ng) by klein0r. Both under the MIT License, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
