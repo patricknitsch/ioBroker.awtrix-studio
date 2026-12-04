@@ -1,0 +1,198 @@
+{
+	"i18n": true,
+	"type": "tabs",
+	"items": {
+		"mqttTab": {
+			"type": "panel",
+			"label": "MQTT",
+			"items": {
+				"mqttHeader": {
+					"type": "header",
+					"text": "How the clocks are reached",
+					"size": 3
+				},
+				"mqttInfo": {
+					"type": "staticText",
+					"text": "The clocks talk MQTT. Either connect to the broker they already use (Mosquitto, the MQTT adapter...), or let this adapter be the broker and point the clocks to it.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"mqttMode": {
+					"type": "select",
+					"label": "MQTT mode",
+					"options": [
+						{ "label": "Client of an existing broker", "value": "client" },
+						{ "label": "Own broker (the clocks connect to this adapter)", "value": "server" }
+					],
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"host": {
+					"type": "text",
+					"label": "Broker address",
+					"help": "Host name or IP address of the broker",
+					"hidden": "data.mqttMode === 'server'",
+					"validator": "data.mqttMode === 'server' || !!data.host",
+					"validatorNoSaveOnError": true,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"ip": {
+					"type": "ip",
+					"label": "Listen on",
+					"listenOnAllPorts": true,
+					"hidden": "data.mqttMode !== 'server'",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"port": {
+					"type": "port",
+					"label": "Port",
+					"min": 1,
+					"max": 65535,
+					"xs": 12,
+					"sm": 12,
+					"md": 3,
+					"lg": 2,
+					"xl": 2
+				},
+				"ssl": {
+					"type": "checkbox",
+					"label": "Use TLS (mqtts)",
+					"hidden": "data.mqttMode === 'server'",
+					"xs": 12,
+					"sm": 12,
+					"md": 3,
+					"lg": 2,
+					"xl": 2
+				},
+				"username": {
+					"type": "text",
+					"label": "User name",
+					"help": "Optional. In own broker mode, the clocks must log in with it.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"password": {
+					"type": "password",
+					"label": "Password",
+					"repeat": false,
+					"visible": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				}
+			}
+		},
+		"clocksTab": {
+			"type": "panel",
+			"label": "Clocks",
+			"items": {
+				"clocksInfo": {
+					"type": "staticText",
+					"text": "One line per clock running AWTRIX NG. The MQTT prefix is in the clock's web page, under System > MQTT. Apps, indicators and notifications are made in the Awtrix Studio tab.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"clocks": {
+					"type": "table",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12,
+					"uniqueColumns": ["prefix"],
+					"items": [
+						{
+							"type": "checkbox",
+							"attr": "enabled",
+							"title": "Active",
+							"width": "10%",
+							"default": true
+						},
+						{
+							"type": "text",
+							"attr": "name",
+							"title": "Name",
+							"width": "40%",
+							"default": "Clock"
+						},
+						{
+							"type": "text",
+							"attr": "prefix",
+							"title": "MQTT prefix",
+							"width": "50%",
+							"default": "awtrix",
+							"validator": "/^[A-Za-z0-9_-][A-Za-z0-9_\\/-]{0,63}$/.test(data.prefix)",
+							"validatorNoSaveOnError": true
+						}
+					]
+				},
+				"httpHeader": {
+					"type": "header",
+					"text": "Web page of the clocks",
+					"size": 3,
+					"newLine": true
+				},
+				"httpInfo": {
+					"type": "staticText",
+					"text": "Only needed when the clocks' web page asks for a password: it is used to store animated icons on the clock and to set the order of the apps.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"httpUsername": {
+					"type": "text",
+					"label": "User name of the web page",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"httpPassword": {
+					"type": "password",
+					"label": "Password of the web page",
+					"repeat": false,
+					"visible": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				}
+			}
+		}
+	}
+}

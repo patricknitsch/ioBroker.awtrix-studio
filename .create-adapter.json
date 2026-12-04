@@ -1,0 +1,51 @@
+{
+	"cli": true,
+	"target": "directory",
+	"adapterName": "awtrix-studio",
+	"title": "Awtrix Studio",
+	"description": "Apps, indicators and notifications for AWTRIX NG clocks over MQTT, with a studio tab, live preview and screen mirror",
+	"keywords": [
+		"awtrix",
+		"awtrix-ng",
+		"ulanzi",
+		"tc001",
+		"tc002",
+		"pixel-clock",
+		"mqtt"
+	],
+	"expert": "yes",
+	"features": [
+		"adapter"
+	],
+	"adminFeatures": [
+		"tab"
+	],
+	"type": "hardware",
+	"startMode": "daemon",
+	"connectionType": "local",
+	"dataSource": "push",
+	"connectionIndicator": "yes",
+	"language": "JavaScript",
+	"nodeVersion": "22",
+	"adminUi": "json",
+	"tabReact": "no",
+	"tools": [
+		"ESLint",
+		"type checking"
+	],
+	"eslintConfig": "official",
+	"releaseScript": "yes",
+	"devServer": "local",
+	"indentation": "Tab",
+	"quotes": "single",
+	"authorName": "patricknitsch",
+	"authorGithub": "patricknitsch",
+	"authorEmail": "patricknitsch@web.de",
+	"gitRemoteProtocol": "SSH",
+	"gitCommit": "no",
+	"defaultBranch": "main",
+	"license": "MIT License",
+	"dependabot": "yes",
+	"replay": "/home/claude/work/creator.json",
+	"creatorVersion": "3.1.5"
+}

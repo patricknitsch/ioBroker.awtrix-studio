@@ -1,0 +1,151 @@
+{
+	"common": {
+		"name": "awtrix-studio",
+		"version": "0.0.1",
+		"news": {
+			"0.0.1": {
+				"en": "initial release",
+				"de": "Erstveröffentlichung",
+				"ru": "Начальная версия",
+				"pt": "lançamento inicial",
+				"nl": "Eerste uitgave",
+				"fr": "Première version",
+				"it": "Versione iniziale",
+				"es": "Versión inicial",
+				"pl": "Pierwsze wydanie",
+				"uk": "Початкова версія",
+				"zh-cn": "首次出版"
+			}
+		},
+		"titleLang": {
+			"en": "Awtrix Studio",
+			"de": "Awtrix Studio",
+			"ru": "Awtrix Studio",
+			"pt": "Awtrix Studio",
+			"nl": "Awtrix Studio",
+			"fr": "Awtrix Studio",
+			"it": "Awtrix Studio",
+			"es": "Awtrix Studio",
+			"pl": "Awtrix Studio",
+			"uk": "Awtrix Studio",
+			"zh-cn": "Awtrix Studio"
+		},
+		"desc": {
+			"en": "Apps, indicators and notifications for AWTRIX NG clocks (Ulanzi TC001, TC002) over MQTT, built in a studio tab with a live preview",
+			"de": "Apps, Indikatoren und Benachrichtigungen für AWTRIX-NG-Uhren (Ulanzi TC001, TC002) per MQTT, erstellt in einem Studio-Tab mit Live-Vorschau",
+			"ru": "Приложения, индикаторы и уведомления для часов AWTRIX NG (Ulanzi TC001, TC002) через MQTT, создаваемые во вкладке студии с предпросмотром",
+			"pt": "Apps, indicadores e notificações para relógios AWTRIX NG (Ulanzi TC001, TC002) via MQTT, criados numa aba de estúdio com pré-visualização",
+			"nl": "Apps, indicatoren en meldingen voor AWTRIX NG-klokken (Ulanzi TC001, TC002) via MQTT, gemaakt in een studiotabblad met live voorbeeld",
+			"fr": "Applis, indicateurs et notifications pour horloges AWTRIX NG (Ulanzi TC001, TC002) via MQTT, créés dans un onglet studio avec aperçu en direct",
+			"it": "App, indicatori e notifiche per orologi AWTRIX NG (Ulanzi TC001, TC002) via MQTT, creati in una scheda studio con anteprima dal vivo",
+			"es": "Apps, indicadores y notificaciones para relojes AWTRIX NG (Ulanzi TC001, TC002) por MQTT, creados en una pestaña de estudio con vista previa",
+			"pl": "Aplikacje, wskaźniki i powiadomienia dla zegarów AWTRIX NG (Ulanzi TC001, TC002) przez MQTT, tworzone w karcie studia z podglądem na żywo",
+			"uk": "Застосунки, індикатори та сповіщення для годинників AWTRIX NG (Ulanzi TC001, TC002) через MQTT, створені у вкладці студії з попереднім переглядом",
+			"zh-cn": "通过 MQTT 为 AWTRIX NG 时钟（Ulanzi TC001、TC002）提供应用、指示灯和通知，在带实时预览的工作室标签页中创建"
+		},
+		"authors": [
+			"patricknitsch <patricknitsch@web.de>"
+		],
+		"keywords": [
+			"awtrix",
+			"awtrix-ng",
+			"ulanzi",
+			"tc001",
+			"tc002",
+			"pixel-clock",
+			"mqtt"
+		],
+		"licenseInformation": {
+			"type": "free",
+			"license": "MIT"
+		},
+		"platform": "Javascript/Node.js",
+		"icon": "awtrix-studio.png",
+		"enabled": true,
+		"extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.awtrix-studio/main/admin/awtrix-studio.png",
+		"readme": "https://github.com/patricknitsch/ioBroker.awtrix-studio/blob/main/README.md",
+		"loglevel": "info",
+		"tier": 3,
+		"mode": "daemon",
+		"type": "hardware",
+		"compact": true,
+		"connectionType": "local",
+		"dataSource": "push",
+		"adminUI": {
+			"config": "json",
+			"tab": "html"
+		},
+		"adminTab": {
+			"singleton": true,
+			"name": {
+				"en": "Awtrix Studio",
+				"de": "Awtrix Studio",
+				"ru": "Awtrix Studio",
+				"pt": "Awtrix Studio",
+				"nl": "Awtrix Studio",
+				"fr": "Awtrix Studio",
+				"it": "Awtrix Studio",
+				"es": "Awtrix Studio",
+				"pl": "Awtrix Studio",
+				"uk": "Awtrix Studio",
+				"zh-cn": "Awtrix Studio"
+			},
+			"link": ""
+		},
+		"dependencies": [
+			{
+				"js-controller": ">=6.0.11"
+			}
+		],
+		"globalDependencies": [
+			{
+				"admin": ">=7.6.17"
+			}
+		],
+		"messagebox": true
+	},
+	"native": {
+		"mqttMode": "client",
+		"host": "",
+		"port": 1883,
+		"ssl": false,
+		"username": "",
+		"password": "",
+		"ip": "0.0.0.0",
+		"httpUsername": "",
+		"httpPassword": "",
+		"clocks": []
+	},
+	"objects": [],
+	"instanceObjects": [
+		{
+			"_id": "info",
+			"type": "channel",
+			"common": {
+				"name": "Information"
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.connection",
+			"type": "state",
+			"common": {
+				"role": "indicator.connected",
+				"name": "Device or service connected",
+				"type": "boolean",
+				"read": true,
+				"write": false,
+				"def": false
+			},
+			"native": {}
+		}
+	],
+	"encryptedNative": [
+		"password",
+		"httpPassword"
+	],
+	"protectedNative": [
+		"password",
+		"httpPassword"
+	]
+}
