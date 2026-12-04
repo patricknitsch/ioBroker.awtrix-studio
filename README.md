@@ -43,6 +43,11 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Add NPM Release
+
 ### 0.0.2 (2026-12-04)
 
 - (patricknitsch) Initial release: port of Awtrix Studio for Home Assistant to ioBroker, for AWTRIX NG over MQTT (client or own broker), with the studio tab, simple and JavaScript template apps, indicators, notifications, LaMetric icons, app order, export and import
