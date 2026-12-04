@@ -127,6 +127,8 @@ Ein Indikator hat einen **Namen** (unter dem die Uhren ihn teilen) und eine **Po
 
 Eine Benachrichtigung erscheint, wenn ihr Datenpunkt einen Wert **annimmt** (er war vorher bekannt und hatte einen anderen Wert) – mit ein oder zwei Zeilen (Text und/oder Datenpunkt), Icon, Dauer, Scroll-Wiederholungen, Ton, Halten, Einreihen und einer Sperrzeit. Sie kann wieder weggenommen werden, wenn der Datenpunkt den Wert verlässt. Jede wird mit eigenem Namen gesendet und über ihn weggenommen.
 
+Sie wird eine halbe Sekunde nach dem Auslösen berechnet, damit Datenpunkte desselben Updates schon da sind: Der hass-Adapter schreibt zum Beispiel den `state` einer Entität vor ihren Attributen, die ein Template lesen kann.
+
 ## Datenpunkte
 
 ```
