@@ -1,0 +1,5 @@
+{
+	"iobroker-adapter-checker": {
+		"ignore": ["W1074"]
+	}
+}
