@@ -1,160 +1,173 @@
 {
-	"common": {
-		"name": "awtrix-studio",
-		"version": "0.0.1",
-		"news": {
-			"0.0.1": {
-				"en": "initial release",
-				"de": "Erstveröffentlichung",
-				"ru": "Начальная версия",
-				"pt": "lançamento inicial",
-				"nl": "Eerste uitgave",
-				"fr": "Première version",
-				"it": "Versione iniziale",
-				"es": "Versión inicial",
-				"pl": "Pierwsze wydanie",
-				"uk": "Початкова версія",
-				"zh-cn": "首次出版"
-			}
-		},
-		"titleLang": {
-			"en": "Awtrix Studio",
-			"de": "Awtrix Studio",
-			"ru": "Awtrix Studio",
-			"pt": "Awtrix Studio",
-			"nl": "Awtrix Studio",
-			"fr": "Awtrix Studio",
-			"it": "Awtrix Studio",
-			"es": "Awtrix Studio",
-			"pl": "Awtrix Studio",
-			"uk": "Awtrix Studio",
-			"zh-cn": "Awtrix Studio"
-		},
-		"desc": {
-			"en": "Apps, indicators and notifications for AWTRIX NG clocks (Ulanzi TC001, TC002) over MQTT, built in a studio tab with a live preview",
-			"de": "Apps, Indikatoren und Benachrichtigungen für AWTRIX-NG-Uhren (Ulanzi TC001, TC002) per MQTT, erstellt in einem Studio-Tab mit Live-Vorschau",
-			"ru": "Приложения, индикаторы и уведомления для часов AWTRIX NG (Ulanzi TC001, TC002) через MQTT, создаваемые во вкладке студии с предпросмотром",
-			"pt": "Apps, indicadores e notificações para relógios AWTRIX NG (Ulanzi TC001, TC002) via MQTT, criados numa aba de estúdio com pré-visualização",
-			"nl": "Apps, indicatoren en meldingen voor AWTRIX NG-klokken (Ulanzi TC001, TC002) via MQTT, gemaakt in een studiotabblad met live voorbeeld",
-			"fr": "Applis, indicateurs et notifications pour horloges AWTRIX NG (Ulanzi TC001, TC002) via MQTT, créés dans un onglet studio avec aperçu en direct",
-			"it": "App, indicatori e notifiche per orologi AWTRIX NG (Ulanzi TC001, TC002) via MQTT, creati in una scheda studio con anteprima dal vivo",
-			"es": "Apps, indicadores y notificaciones para relojes AWTRIX NG (Ulanzi TC001, TC002) por MQTT, creados en una pestaña de estudio con vista previa",
-			"pl": "Aplikacje, wskaźniki i powiadomienia dla zegarów AWTRIX NG (Ulanzi TC001, TC002) przez MQTT, tworzone w karcie studia z podglądem na żywo",
-			"uk": "Застосунки, індикатори та сповіщення для годинників AWTRIX NG (Ulanzi TC001, TC002) через MQTT, створені у вкладці студії з попереднім переглядом",
-			"zh-cn": "通过 MQTT 为 AWTRIX NG 时钟（Ulanzi TC001、TC002）提供应用、指示灯和通知，在带实时预览的工作室标签页中创建"
-		},
-		"authors": [
-			"patricknitsch <patricknitsch@web.de>"
-		],
-		"keywords": [
-			"awtrix",
-			"awtrix-ng",
-			"ulanzi",
-			"tc001",
-			"tc002",
-			"pixel-clock",
-			"mqtt"
-		],
-		"licenseInformation": {
-			"type": "free",
-			"license": "MIT"
-		},
-		"platform": "Javascript/Node.js",
-		"icon": "awtrix-studio.png",
-		"enabled": true,
-		"extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.awtrix-studio/main/admin/awtrix-studio.png",
-		"readme": "https://github.com/patricknitsch/ioBroker.awtrix-studio/blob/main/README.md",
-		"loglevel": "info",
-		"tier": 3,
-		"mode": "daemon",
-		"type": "hardware",
-		"compact": true,
-		"connectionType": "local",
-		"dataSource": "push",
-		"adminUI": {
-			"config": "json",
-			"tab": "html"
-		},
-		"adminTab": {
-			"singleton": true,
-			"name": {
-				"en": "Awtrix Studio",
-				"de": "Awtrix Studio",
-				"ru": "Awtrix Studio",
-				"pt": "Awtrix Studio",
-				"nl": "Awtrix Studio",
-				"fr": "Awtrix Studio",
-				"it": "Awtrix Studio",
-				"es": "Awtrix Studio",
-				"pl": "Awtrix Studio",
-				"uk": "Awtrix Studio",
-				"zh-cn": "Awtrix Studio"
-			},
-			"link": ""
-		},
-		"dependencies": [
-			{
-				"js-controller": ">=6.0.11"
-			}
-		],
-		"globalDependencies": [
-			{
-				"admin": ">=7.9.0"
-			}
-		],
-		"messagebox": true,
-		"supportedMessages": {
-			"help": true
-		}
-	},
-	"native": {
-		"mqttMode": "client",
-		"host": "",
-		"port": 1883,
-		"ssl": false,
-		"mqttLoginSource": "manual",
-		"mqttCredential": "",
-		"username": "",
-		"password": "",
-		"ip": "0.0.0.0",
-		"httpLoginSource": "manual",
-		"httpCredential": "",
-		"httpUsername": "",
-		"httpPassword": "",
-		"clocks": []
-	},
-	"objects": [],
-	"instanceObjects": [
-		{
-			"_id": "info",
-			"type": "channel",
-			"common": {
-				"name": "Information"
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.connection",
-			"type": "state",
-			"common": {
-				"role": "indicator.connected",
-				"name": "Device or service connected",
-				"type": "boolean",
-				"read": true,
-				"write": false,
-				"def": false
-			},
-			"native": {}
-		}
-	],
-	"encryptedNative": [
-		"password",
-		"httpPassword"
-	],
-	"protectedNative": [
-		"password",
-		"httpPassword",
-		"mqttCredential",
-		"httpCredential"
-	]
+  "common": {
+    "name": "awtrix-studio",
+    "version": "0.0.2",
+    "news": {
+      "0.0.2": {
+        "en": "Initial release: port of Awtrix Studio for Home Assistant to ioBroker, for AWTRIX NG over MQTT (client or own broker), with the studio tab, simple and JavaScript template apps, indicators, notifications, LaMetric icons, app order, export and import\nLogins for MQTT and the clocks' web page can come from the ioBroker credentials (System settings → Credentials)\nMessage `help` for AI agents (MCP server, pi-agent), declared in `common.supportedMessages.help`\nInfo log when the broker connects, clocks connect, come online or go offline, and for clocks seen on MQTT that are not set up\nGuide to the MQTT prefix in the settings, with the list of clocks seen on MQTT\nThe studio tab follows the admin's theme (light, dark, blue, colored…), also when it is changed\nTests on Node.js 22, 24 and 26\nEvery state field of the studio tab has a button to pick an existing state: the admin's own selection dialog on laptops and desktops, a full-screen browser made for touch on phones\nApps, indicators and notifications are kept once for all clocks: each runs on every clock or on the clocks chosen, with a switch per clock; items kept per clock are moved once at start\nIndicators have a name; two clocks can light different indicators at the same position\nImage library: GIFs and JPEGs kept once per instance (button Images in the studio tab), used in templates with `image('name')`, filled from files or the LaMetric gallery; the simulated preview draws inline icons\nA notification is rendered 500 ms after its trigger, so that states written in the same update (e.g. hass attributes after the state) are read\nTemplate helper `display()`: the screen of the clock rendering it (`{width, height}`), so one app can suit a 32 x 8 and a 64 x 8 clock; apps are rendered again when a clock reports its size\nNew logo (from the awtrix-ng adapter)",
+        "de": "Erste Version: Portierung von Awtrix Studio for Home Assistant auf ioBroker, für AWTRIX NG über MQTT (Kunde oder eigener Broker), mit Studio-Tab, einfachen JavaScript-Template-Apps, Indikatoren, LaMetric-Symbole, App-Bestellung, Export und Import\nLogins für MQTT und die Uhren-Webseite können von ioBroker kommen (Systemeinstellungen → Daten)\nHilfemeldung für AI-Agenten (MCP Server, Pi-Agent), deklariert in `common.supportedMessages.Help`\nInfo-Log, wenn sich der Broker verbindet, online oder offline geht und für Uhren auf MQTT, die nicht eingerichtet sind\nAnleitung zum MQTT-Präfix in den Einstellungen mit der Uhrliste auf MQTT\nDer Studio-Tab folgt dem Admin-Thema (hell, dunkel, blau, farbig...), auch wenn es geändert wird\nTests auf Node.js 22, 24 und 26\nIn jedem Status-Feld des Studio-Tabs können Sie einen Status auswählen: Admin-eigener Auswahldialog auf Laptops und PCs, Touch-Browser auf Telefonen\nApps, Anzeigen und Benachrichtigungen werden einmal für alle Uhren angezeigt: jede Uhr oder nach Wahl, mit Schalter pro Uhr; Elemente pro Uhr werden beim Start einmal bewegt\nBlinker haben einen Namen; zwei Uhren können an derselben Stelle leuchten\nBildbibliothek: GIFs und JPEGs pro Instanz (Button Bilder im Studio-Tab), verwendet in Vorlagen mit `image ('name') `, gefüllt aus Dateien oder der LaMetric-Galerie; die simulierte Vorschau zeigt Inline-Icons\nEine Meldung erfolgt 500 ms nach dem Trigger, sodass die im gleichen Update enthaltenen Zustände gelesen werden\nTemplate Helper `display () `: Der Bildschirm der Uhr (` {width, height} `), sodass eine App für 32 x 8 und 64 x 8 Uhr passt; Apps werden neu gerendert, wenn eine Uhr ihre Größe meldet\nNeues Logo (vom Astrix-NG-Adapter)",
+        "ru": "Первая версия: порт Awtrix Studio for Home Assistant на IOBroker, для AWTRIX NG через MQTT (клиент или собственный брокер) с вкладкой «Студия», простыми приложениями и шаблонами JavaScript, индикаторами, уведомлениями, значками LaMetric, заказом приложений, экспортом и импортом\nВход в MQTT и веб-страницу часов можно осуществлять с помощью учетных данных IOBroker (Системные настройки → Учетные данные)\nСообщение `help` для агентов искусственного интеллекта (сервер MCP, pi-агент), объявленное в `Common.supportedMessages.help`\nЖурнал информации о том, когда брокер подключается, часы подключаются, подключаются к сети или переходят в автономный режим, а также о часах, отображаемых на MQTT, которые не настроены\nРуководство по префиксу MQTT в настройках со списком часов, отображаемых на MQTT\nВкладка «Студия» соответствует теме администратора (светлая, темная, синяя, цветная...), а также при ее изменении\nТесты на Node.js 22, 24 и 26\nВ каждом поле состояния вкладки «Студия» есть кнопка для выбора существующего состояния: собственный диалог выбора администратора на ноутбуках и настольных компьютерах, полноэкранный браузер, предназначенный для сенсорного управления на телефонах\nПриложения, индикаторы и уведомления хранятся один раз для всех часов: каждое из них запускается на всех часах или на выбранных часах с переключателем на каждый час; элементы, сохраненные за часами, перемещаются один раз при запуске\nУ индикаторов есть название; два часа могут освещать разные индикаторы в одном и том же положении\nБиблиотека изображений: GIF-файлы и файлы JPEG хранятся один раз в экземпляре (кнопка «Изображения» на вкладке «Студия»), используются в шаблонах с изображением («имя»)», заполненных из файлов или галереи LaMetric; смоделированный предварительный просмотр рисует встроенные значки\nУведомление отображается через 500 мс после срабатывания, поэтому состояния, записанные в том же обновлении (например, атрибуты hass после состояния), считываются\nПомощник по работе с шаблонами `display () `: экран отображения часов (` {width, height} `), поэтому в одном приложении можно разместить часы 32 x 8 и 64 x 8; приложения снова отображаются, когда часы сообщают свой размер\nНовый логотип (из адаптера awtrix-ng)",
+        "pt": "Versão inicial: versão do Awtrix Studio for Home Assistant para IOBroker, para AWTRIX NG sobre MQTT, com a guia Studio, modelos simples e JavaScript, indicadores, notificações, ícones LaMetric, pedido, exportação e importação\nOs logins do MQTT e da página web dos relógios podem vir das credenciais do IOBroker (System settings → Credentials)\nMensagem `help` para agentes de IA (servidor MCP, pi-agent), em `common.supportedMessages.help`\nRegistro de informações de quando o broker se conecta, fica online ou offline e não configurados no MQTT\nGuia do prefixo MQTT nas configurações, com a lista de relógios do MQTT\nA aba Studio segue o tema do admin (claro, escuro, azul, colorido...) e também é alterada\nTestes em Node.js 22, 24 e 26\nCada campo de estado da aba Studio tem um botão para escolher um estado existente: o diálogo de seleção do administrador em laptops e desktops, um navegador de tela cheia para celular\nAplicativos, indicadores e notificações são mantidos de uma vez por todas: cada um roda em cada relógio ou no relógio escolhido; itens são movidos uma vez no início\nOs indicadores têm um nome; dois relógios podem acender na mesma posição\nBiblioteca de imagens: GIFs e JPEGs mantidos uma vez por instância (botão Imagens na aba do estúdio), usados em modelos com `image ('name') `, ou na galeria LaMetric; a prévia simulada desenha ícones embutidos\nUma notificação é renderizada 500 ms após o gatilho para que estados escritos na mesma atualização (ex: hass após o estado) sejam lidos\nAjudante de modelo `display () `: a tela do relógio o renderiza (` {width, height} `), para que um app se adapte a um relógio de 32 x 8 e 64 x 8; quando um relógio informa seu tamanho\nNovo logo (do adaptador awtrix-ng)",
+        "nl": "Eerste release: poort van Awtrix Studio for Home Assistant naar ioBroker, voor AWTRIX NG via MQTT (klant of eigen makelaar), met het studiotabblad, eenvoudige en JavaScript-sjabloonapps, indicatoren, meldingen, LAmetrische pictogrammen, app-bestelling, export en import\nAanmeldingen voor MQTT en de webpagina van de klok kunnen afkomstig zijn van de inloggegevens van IOBroker (Systeeminstellingen → Referenties)\nBericht `help` voor AI-agenten (MCP-server, pi-agent), gedeclareerd in `Common.SupportedMessages.help`\nInfologboek wanneer de makelaar verbinding maakt, klokken verbinding maken, online komen of offline gaan, en voor klokken die op MQTT worden gezien en die niet zijn ingesteld\nGids voor het MQTT-voorvoegsel in de instellingen, met de lijst van klokken die op MQTT te zien zijn\nHet studiotabblad volgt het thema van de beheerder (licht, donker, blauw, gekleurd...), ook als dat wordt gewijzigd\nTests op Node.js 22, 24 en 26\nElk statusveld van het studiotabblad heeft een knop om een bestaande status te kiezen: de eigen selectiedialoog van de beheerder op laptops en desktops, een browser op volledig scherm, speciaal gemaakt voor aanraakfuncties op telefoons\nApps, indicatoren en meldingen worden voor alle klokken één keer bijgehouden: elke klok draait op elke klok of op de gekozen klok, met een schakelaar per klok; items die per klok worden bijgehouden, worden bij het begin één keer verplaatst\nIndicatoren hebben een naam; twee klokken kunnen verschillende indicatoren op dezelfde positie aansteken\nBeeldbank: GIF's en JPEG's worden één keer per exemplaar bewaard (knop Afbeeldingen op het tabblad Studio), gebruikt in sjablonen met `afbeelding ('naam') `, gevuld met bestanden of de LaMetric-galerij; in het gesimuleerde voorbeeld worden inline-pictogrammen weergegeven\nEen melding wordt 500 ms na de activering weergegeven, zodat staten die in dezelfde update zijn geschreven (bijv. hass-kenmerken na de status) worden gelezen\nSjabloonhelper `display () `: het scherm van de klok waarop deze wordt weergegeven (` {width, height} `), zodat één app geschikt is voor een klok van 32 x 8 en 64 x 8; apps worden opnieuw weergegeven wanneer een klok de grootte aangeeft\nNieuw logo (van de awtrix-ng-adapter)",
+        "fr": "Version initiale : port d'Awtrix Studio for Home Assistant vers IOBroker, pour AWTRIX NG via MQTT (client ou propre courtier), avec l'onglet Studio, des applications simples et JavaScript, des indicateurs, des notifications, des icônes LaMetric, ordre des applications, export et import\nLes connexions au MQTT et à la page Web des horloges peuvent provenir d'IObroker (Paramètres système → Identifiants)\nMessage « help » pour les agents IA (serveur MCP, pi-agent), déclaré dans « common.supportedMessages.help »\nJournal d'informations quand le broker se connecte, se connecte ou se déconnecte, et pour les horloges vues sur MQTT qui ne sont pas configurées\nGuide du préfixe MQTT dans les réglages, avec la liste des horloges vues sur MQTT\nL'onglet Studio suit le thème de l'admin (clair, foncé, bleu, coloré...), même s'il change\nTests sur Node.js 22, 24 et 26\nChaque champ d'état de l'onglet Studio comporte un bouton permettant de sélectionner un état existant : la boîte de dialogue de sélection de l'admin sur PC et PC, un navigateur en plein écran\nLes applications, les indicateurs et les notifications sont conservés une seule fois : chaque horloge ou celle de son choix, avec un interrupteur par horloge ; les objets sont déplacés une fois au début\nLes indicateurs ont un nom ; deux horloges peuvent allumer des voyants différents à la même position\nBibliothèque d'images : GIF et JPEG conservés une fois par instance (bouton Images dans l'onglet Studio), utilisés dans les modèles avec « image » (« nom »), remplis à partir de fichiers ou de la galerie LaMetric ; l'aperçu simulé dessine des icônes\nUne notification est émise 500 ms après son déclenchement, afin que les états écrits dans la même mise à jour (par exemple, les attributs Hass) soient lus\nTemplate helper `display () `: l'écran de l'horloge l'affiche (` {width, height} `), donc une appli peut tenir en 32 x 8 et 64 x 8 ; les apps sont affichées à nouveau quand une horloge indique sa taille\nNouveau logo (via l'adaptateur awtrix-ng)",
+        "it": "Versione iniziale: porta Awtrix Studio for Home Assistant su IOBroker, per AWTRIX NG su MQTT (client o broker), con scheda Studio, app semplici e template JavaScript, indicatori, notifiche, icone LaMetric, ordine, export e import\nGli accessi per MQTT e la pagina web degli orologi possono provenire da IObroker (System settings → Credentials)\nMessaggio «help» per agenti AI (server MCP, pi-agent), in «common.supportedMessages.help»\nRegistro quando il broker si connette, va online o va offline e per gli orologi non impostati su MQTT\nGuida al prefisso MQTT nelle impostazioni, con l'elenco degli orologi\nLa scheda Studio segue il tema del admin (chiaro, scuro, blu, colorato...), anche se è cambiato\nTest su Node.js 22, 24 e 26\nOgni campo della scheda Studio ha un pulsante per scegliere uno stato esistente: finestra di selezione dell'amministratore su laptop e desktop\nLe app, gli indicatori e le notifiche vengono salvate una volta per tutte: ognuna funziona a ogni ora o all'ora scelta, con un cambio per ora\nGli indicatori hanno un nome; due orologi possono accenderne diversi\nLibreria di immagini: GIF e JPEG salvati una volta per istanza (pulsante Immagini in Studio), usati nei modelli con `image ('name') `, compilati da file o dalla galleria LaMetric; l'anteprima simulata disegna icone\nUna notifica è resa 500 ms dopo l'attivazione, in modo da leggere gli stati scritti nello stesso update (ad es. attributi hass)\nTemplate helper `display () `: lo schermo dell'orologio (` {width, height}} `), quindi un'app può adattarsi a 32 x 8 e 64 x 8; le app vengono renderizzate nuovamente\nNuovo logo (da awtrix-ng adapter)",
+        "es": "Versión inicial: adaptación de Awtrix Studio para Home Assistant a ioBroker, para AWTRIX NG sobre MQTT (cliente o agente propio), con la pestaña Studio, plantillas simples y de JavaScript, indicadores, notificaciones, iconos LaMetric, pedido de aplicaciones, exportación e importación\nLos inicios de sesión en MQTT y en la página web de los relojes pueden provenir de IOBroker (Ajustes del sistema → Credenciales)\nMensaje «help» para agentes de IA (servidor MCP, pi-agent), declarado en «Common.SupportedMessages.Help»\nRegistro de información cuando el corredor se conecta, los relojes se conectan o se desconectan y los relojes de MQTT que no están configurados\nGuía del prefijo MQTT en los ajustes, con la lista de relojes de MQTT\nLa pestaña Estudio sigue el tema del administrador (claro, oscuro, azul, de color...) y al cambiarlo\nPruebas en Node.js 22, 24 y 26\nCada campo de estado de la pestaña Estudio tiene un botón para elegir un estado existente: el cuadro de diálogo del administrador en ordenadores portátiles y de sobremesa, un navegador táctil\nLas aplicaciones, los indicadores y las notificaciones se guardan una vez para todos los relojes: cada reloj o según el reloj elegido, con un cambio por reloj; los objetos guardados por reloj se mueven una vez al principio\nLos indicadores tienen un nombre; dos relojes pueden iluminar diferentes en la misma posición\nBiblioteca de imágenes: GIF y JPEG guardados una vez por instancia (botón Imágenes en la pestaña Estudio), se utilizan en plantillas con «imagen («nombre»)», rellenas de archivos o de la galería LaMetric; la vista previa simulada dibuja iconos en línea\nUna notificación se procesa 500 ms después de activarse, de modo que se leen los estados escritos en la misma actualización (por ejemplo, hass, atributos tras el estado)\nAyudante de plantillas `display () `: la pantalla del reloj lo muestra (` {width, height} `), por lo que una aplicación puede adaptarse a relojes de 32 x 8 y 64 x 8; las aplicaciones se vuelven a procesar cuando un reloj informa de su tamaño\nNuevo logo (del adaptador atrix-ng)",
+        "pl": "Pierwsze wydanie: port Awtrix Studio for Home Assistant do ioBroker, dla AWTRIX NG przez MQTT (klient lub własny broker), z zakładką studio, proste i szablonowe aplikacje JavaScript, wskaźniki, powiadomienia, ikony LaMetric, kolejność aplikacji, eksport i import\nLogowania do MQTT i strony internetowej zegarów mogą pochodzić z poświadczeń ioBroker (Ustawienia systemowe → Poświadczenia)\nKomunikat „help” dla agentów AI (serwer MCP, pi agent) zadeklarowany w `common.supportedMessages.Help`\nDziennik informacji, gdy broker łączy się, zegary łączą się, wchodzą do trybu online lub przechodzą do trybu offline, a także dla zegarów widocznych na MQTT, które nie są skonfigurowane\nPrzewodnik po prefiksie MQTT w ustawieniach, z listą zegarów widocznych na MQTT\nZakładka studia podąża za motywem administratora (jasny, ciemny, niebieski, kolorowy...), również po zmianie\nTesty na Node.js 22, 24 i 26\nKażde pole stanu karty studia ma przycisk do wyboru istniejącego stanu: własne okno wyboru administratora na laptopach i komputerach stacjonarnych, pełnoekranowa przeglądarka stworzona do dotyku na telefonach\nAplikacje, wskaźniki i powiadomienia są przechowywane raz dla wszystkich zegarów: każdy działa na każdym zegarze lub na wybranych zegarach, z przełącznikiem na zegar; elementy przechowywane na zegar są przenoszone raz na początku\nWskaźniki mają nazwę; dwa zegary mogą świecić różne wskaźniki w tej samej pozycji\nBiblioteka obrazów: GIF-y i JPEG przechowywane raz na instancję (przycisk Obrazy w zakładce studio), używane w szablonach z `image ('nazwa') ', wypełnione z plików lub galerii LaMetric; symulowany podgląd rysuje wbudowane ikony\nPowiadomienie jest renderowane 500 ms po jego wyzwalaniu, dzięki czemu stany zapisane w tej samej aktualizacji (np. atrybuty hass po stanie) są odczytywane\nPomocnik szablonu `display () `: ekran zegara renderującego go (` {width, height} `), więc jedna aplikacja może pasować do zegara 32 x 8 i 64 x 8; aplikacje są renderowane ponownie, gdy zegar zgłasza swój rozmiar\nNowe logo (z adaptera awtrix-ng)",
+        "uk": "Початковий випуск: порт Awtrix Studio для домашнього помічника до IObroker, для AWTRIX NG через MQTT (клієнт або власний брокер), з вкладкою студії, простими та шаблонними програмами JavaScript, індикаторами, сповіщеннями, піктограмами LaMetric, замовленням програми, експортом та імпортом\nЛогіни для MQTT та веб-сторінки годинників можуть надходити з облікових даних IObroker (Системні налаштування → Облікові дані)\nПовідомлення `help` для агентів штучного інтелекту (сервер MCP, pi-агент), оголошене в `common.supportedMessages.help`\nІнформаційний журнал, коли брокер підключається, годинники підключаються, виходять в Інтернет або переходять в автономний режим, а також для годинників, які можна побачити на MQTT, які не налаштовані\nКерівництво по префіксу MQTT в налаштуваннях, зі списком годинників, побачених на MQTT\nВкладка студії відповідає темі адміністратора (світла, темна, синя, кольорова...), також коли вона змінюється\nТести на Node.js 22, 24 і 26\nУ кожному полі стану вкладки студії є кнопка для вибору існуючого стану: власне діалогове вікно вибору адміністратора на ноутбуках і настільних комп'ютерах, повноекранний браузер, створений для дотику на телефоні\nПрограми, індикатори та сповіщення зберігаються один раз за всі годинники: кожен працює на кожному годиннику або на вибраних годинниках, з перемикачем на годинник; елементи, що зберігаються на годиннику, переміщуються один раз на початку\nІндикатори мають назву; два годинники можуть запалювати різні індикатори в одному положенні\nБібліотека зображень: GIF та JPEG зберігаються один раз на екземпляр (кнопка Зображення на вкладці студії), використовується в шаблони з `image ('name') `, заповненими з файлів або галереї LaMetric; імітований попередній перегляд малює вбудовані значки\nСповіщення відображається через 500 мс після його запуску, так що стани, записані в тому ж оновленні (наприклад, атрибути hass після стану), читаються\nПомічник шаблону `display () `: екран годинника, який відображає його (` {width, height} `), тому одна програма може мати годинник 32 x 8 та 64 x 8; додатки відображаються знову, коли годинник повідомляє про свій розмір\nНовий логотип (від адаптера awtrix-ng)",
+        "zh-cn": "初始版本：Awtrix Studio for Home Assistant 移植到 ioBroker，适用于基于 MQTT 的 AWTRIX NG（客户或自有经纪商），带有工作室选项卡、简单和 JavaScript 模板应用程序、指标、通知、LaMetric 图标、应用程序订购、导出和导入\nMQTT 和时钟网页的登录可以来自 IOBroker 凭证（系统设置 → 证书）\n在 `common.supportedMessages.Help` 中声明的 AI 代理（MCP 服务器、pi-agent）的消息 “帮助”\n代理连接、时钟连接、联机或离线时的信息日志，以及在 MQTT 上看到的未设置的时钟的信息日志\n设置中的 MQTT 前缀指南，以及在 MQTT 上看到的时钟列表\n工作室选项卡遵循管理员的主题（浅色、深色、蓝色、彩色...），更改时也是如此\n在 Node.js 22、24 和 26 上进行测试\nstudio 选项卡的每个状态字段都有一个用于选择现有状态的按钮：管理员在笔记本电脑和台式机上的选择对话框，专为手机触摸而设计的全屏浏览器\n所有时钟的应用程序、指示器和通知仅保留一次：每个时钟或按所选的时钟运行，每个时钟都有一个开关；每个时钟保存的项目在开始时移动一次\n指示器有个名字；两个时钟可以在同一个位置点亮不同的指示灯\n图像库：每个实例保存一次 GIF 和 JPEG（工作室选项卡中的按钮图像），用于带有 “图像（'名称'）`的模板，由文件或 LaMetric 库填充；模拟预览绘制行内图标\n通知在触发 500 毫秒后呈现，因此读取在同一更新中写入的状态（例如状态之后的哈斯属性）\n模板助手 `display () `：呈现时钟的屏幕（` {width, height} `），因此一个应用程序可以适合 32 x 8 和 64 x 8 的时钟；当时钟报告其大小时，应用程序会再次呈现\n新徽标（来自 awtrix-ng 适配器）"
+      },
+      "0.0.1": {
+        "en": "initial release",
+        "de": "Erstveröffentlichung",
+        "ru": "Начальная версия",
+        "pt": "lançamento inicial",
+        "nl": "Eerste uitgave",
+        "fr": "Première version",
+        "it": "Versione iniziale",
+        "es": "Versión inicial",
+        "pl": "Pierwsze wydanie",
+        "uk": "Початкова версія",
+        "zh-cn": "首次出版"
+      }
+    },
+    "titleLang": {
+      "en": "Awtrix Studio",
+      "de": "Awtrix Studio",
+      "ru": "Awtrix Studio",
+      "pt": "Awtrix Studio",
+      "nl": "Awtrix Studio",
+      "fr": "Awtrix Studio",
+      "it": "Awtrix Studio",
+      "es": "Awtrix Studio",
+      "pl": "Awtrix Studio",
+      "uk": "Awtrix Studio",
+      "zh-cn": "Awtrix Studio"
+    },
+    "desc": {
+      "en": "Apps, indicators and notifications for AWTRIX NG clocks (Ulanzi TC001, TC002) over MQTT, built in a studio tab with a live preview",
+      "de": "Apps, Indikatoren und Benachrichtigungen für AWTRIX-NG-Uhren (Ulanzi TC001, TC002) per MQTT, erstellt in einem Studio-Tab mit Live-Vorschau",
+      "ru": "Приложения, индикаторы и уведомления для часов AWTRIX NG (Ulanzi TC001, TC002) через MQTT, создаваемые во вкладке студии с предпросмотром",
+      "pt": "Apps, indicadores e notificações para relógios AWTRIX NG (Ulanzi TC001, TC002) via MQTT, criados numa aba de estúdio com pré-visualização",
+      "nl": "Apps, indicatoren en meldingen voor AWTRIX NG-klokken (Ulanzi TC001, TC002) via MQTT, gemaakt in een studiotabblad met live voorbeeld",
+      "fr": "Applis, indicateurs et notifications pour horloges AWTRIX NG (Ulanzi TC001, TC002) via MQTT, créés dans un onglet studio avec aperçu en direct",
+      "it": "App, indicatori e notifiche per orologi AWTRIX NG (Ulanzi TC001, TC002) via MQTT, creati in una scheda studio con anteprima dal vivo",
+      "es": "Apps, indicadores y notificaciones para relojes AWTRIX NG (Ulanzi TC001, TC002) por MQTT, creados en una pestaña de estudio con vista previa",
+      "pl": "Aplikacje, wskaźniki i powiadomienia dla zegarów AWTRIX NG (Ulanzi TC001, TC002) przez MQTT, tworzone w karcie studia z podglądem na żywo",
+      "uk": "Застосунки, індикатори та сповіщення для годинників AWTRIX NG (Ulanzi TC001, TC002) через MQTT, створені у вкладці студії з попереднім переглядом",
+      "zh-cn": "通过 MQTT 为 AWTRIX NG 时钟（Ulanzi TC001、TC002）提供应用、指示灯和通知，在带实时预览的工作室标签页中创建"
+    },
+    "authors": [
+      "patricknitsch <patricknitsch@web.de>"
+    ],
+    "keywords": [
+      "awtrix",
+      "awtrix-ng",
+      "ulanzi",
+      "tc001",
+      "tc002",
+      "pixel-clock",
+      "mqtt"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "awtrix-studio.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.awtrix-studio/main/admin/awtrix-studio.png",
+    "readme": "https://github.com/patricknitsch/ioBroker.awtrix-studio/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "hardware",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json",
+      "tab": "html"
+    },
+    "adminTab": {
+      "singleton": true,
+      "name": {
+        "en": "Awtrix Studio",
+        "de": "Awtrix Studio",
+        "ru": "Awtrix Studio",
+        "pt": "Awtrix Studio",
+        "nl": "Awtrix Studio",
+        "fr": "Awtrix Studio",
+        "it": "Awtrix Studio",
+        "es": "Awtrix Studio",
+        "pl": "Awtrix Studio",
+        "uk": "Awtrix Studio",
+        "zh-cn": "Awtrix Studio"
+      },
+      "link": ""
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.9.0"
+      }
+    ],
+    "messagebox": true,
+    "supportedMessages": {
+      "help": true
+    }
+  },
+  "native": {
+    "mqttMode": "client",
+    "host": "",
+    "port": 1883,
+    "ssl": false,
+    "mqttLoginSource": "manual",
+    "mqttCredential": "",
+    "username": "",
+    "password": "",
+    "ip": "0.0.0.0",
+    "httpLoginSource": "manual",
+    "httpCredential": "",
+    "httpUsername": "",
+    "httpPassword": "",
+    "clocks": []
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Device or service connected",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ],
+  "encryptedNative": [
+    "password",
+    "httpPassword"
+  ],
+  "protectedNative": [
+    "password",
+    "httpPassword",
+    "mqttCredential",
+    "httpCredential"
+  ]
 }
