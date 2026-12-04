@@ -54,6 +54,7 @@
     "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
     "io-package.json",
     "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
     "main.js",
     "lib/!(*.test).js",
     "lib/*.d.ts"
