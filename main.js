@@ -18,6 +18,7 @@ const C = require('./lib/constants');
 const { AwtrixNGDriver } = require('./lib/driver');
 const { IconStore } = require('./lib/icons');
 const { ItemStore, itemPath, runsOn, ROOT } = require('./lib/itemStore');
+const { ImageStore } = require('./lib/imageStore');
 const { MqttTransport } = require('./lib/mqttTransport');
 const { StateCache } = require('./lib/stateCache');
 const { StudioApi } = require('./lib/studioApi');
@@ -49,6 +50,8 @@ class AwtrixStudio extends utils.Adapter {
 		this.transport = null;
 		this.cache = null;
 		this.icons = null;
+		/** @type {import('./lib/imageStore').ImageStore|null} */
+		this.images = null;
 		this.api = null;
 		this.store = new ItemStore(this);
 		/** @type {import('./lib/clockManager').Item[]} all items, shared by the clocks */
@@ -100,6 +103,14 @@ class AwtrixStudio extends utils.Adapter {
 			timers: this.timers,
 		});
 		await this.icons.load();
+		// The image library: templates use it with image('name').
+		this.images = new ImageStore({ adapter: this, log: this.log });
+		try {
+			await this.images.load();
+		} catch (err) {
+			this.log.warn(`Cannot read the image library: ${err instanceof Error ? err.message : String(err)}`);
+		}
+		this.cache.images = name => (this.images ? this.images.uri(name) : null);
 
 		// Logins: typed in the settings, or picked from ioBroker's credential storage.
 		const mqttLogin = await this.login('mqtt', 'MQTT login');
@@ -144,6 +155,8 @@ class AwtrixStudio extends utils.Adapter {
 			cache: this.cache,
 			backend,
 			icons: this.icons,
+			images: /** @type {import('./lib/imageStore').ImageStore} */ (this.images),
+			imagesChanged: () => this.imagesChanged(),
 			log: this.log,
 			timers: this.timers,
 			items: () => this.items,
@@ -543,6 +556,17 @@ class AwtrixStudio extends utils.Adapter {
 				Promise.all(writes).catch(err => this.log.debug(`Info of ${clock.dev}: ${err}`));
 			}, INFO_DELAY),
 		);
+	}
+
+	/**
+	 * Render every running app and indicator again: an image of the library they use may have changed.
+	 */
+	async imagesChanged() {
+		for (const clock of this.clocks.values()) {
+			for (const app of clock.manager.apps.values()) {
+				await app.render();
+			}
+		}
 	}
 
 	/**

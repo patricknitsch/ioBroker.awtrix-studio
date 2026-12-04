@@ -493,6 +493,23 @@ function loadClockIcon(name, onReady) {
   return entry.pixels ? entry : null;
 }
 
+const INLINE = new Map();
+function loadInlineIcon(uri, onReady) {
+  let entry = INLINE.get(uri);
+  if (!entry) {
+    entry = { image: null, readable: true, waiting: [] };
+    INLINE.set(uri, entry);
+    const img = new Image();
+    img.onload = () => {
+      entry.image = img;
+      entry.waiting.splice(0).forEach((cb) => cb());
+    };
+    img.src = uri;
+  }
+  if (!entry.image && onReady) entry.waiting.push(onReady);
+  return entry.image ? entry : null;
+}
+
 function colors(values, count) {
   return Array.isArray(values) && values.length === count
     ? values.map((v) => (Number.isInteger(v) && v > 0 ? parseColor(v) : OFF))
@@ -504,6 +521,8 @@ function colors(values, count) {
 const ICONS = new Map();
 const GALLERY_RE = /^(lametric:)?\d{1,7}$/;
 function loadIcon(id, onReady) {
+  // An image sent inline (a data URI, e.g. from the image library): its first frame.
+  if (/^data:image\/(gif|jpeg|png);base64,/.test(String(id))) return loadInlineIcon(String(id), onReady);
   id = String(id).replace(/^lametric:/, "");
   if (!/^\d{1,7}$/.test(id)) return loadClockIcon(id, onReady);
   let entry = ICONS.get(id);

@@ -91,6 +91,37 @@ function fakeAdapter(namespace = 'awtrix-studio.0') {
 		async setStateAsync(id, val, ack) {
 			states.set(full(id), { val, ack });
 		},
+		/** Files of the file storage, by "<meta id>/<path>". */
+		files: new Map(),
+		async setForeignObjectNotExistsAsync(id, obj) {
+			if (!objects.has(id)) {
+				objects.set(id, { ...copy(obj), _id: id });
+			}
+		},
+		async writeFileAsync(meta, path, data) {
+			if (!objects.has(meta)) {
+				throw new Error(`no meta object ${meta}`);
+			}
+			adapter.files.set(`${meta}/${path}`, Buffer.from(data));
+		},
+		async readFileAsync(meta, path) {
+			const data = adapter.files.get(`${meta}/${path}`);
+			if (!data) {
+				throw new Error('Not exists');
+			}
+			return { file: data };
+		},
+		async delFileAsync(meta, path) {
+			adapter.files.delete(`${meta}/${path}`);
+		},
+		async readDirAsync(meta, path) {
+			const prefix = `${meta}/${path}/`;
+			const entries = [...adapter.files.keys()].filter(k => k.startsWith(prefix));
+			if (!entries.length) {
+				throw new Error('Not exists');
+			}
+			return entries.map(k => ({ file: k.slice(prefix.length), isDir: false }));
+		},
 	};
 	return adapter;
 }

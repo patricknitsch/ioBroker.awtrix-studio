@@ -18,6 +18,7 @@ Guidelines for working on **ioBroker.awtrix-studio**, an ioBroker adapter for cl
 | `lib/validation.js`, `lib/display.js`, `lib/gradients.js`, `lib/pages.js`, `lib/loop.js`, `lib/transfer.js` | Ports of the HA modules of the same name |
 | `lib/icons.js`, `lib/images.js`, `lib/clockFiles.js` | LaMetric icons, image conversion (pure JS), the clock's web server |
 | `lib/itemStore.js` | Items shared by the clocks: channel objects `items.<folder>.<name>` (`native.awtrixStudio`: kind, data, clocks), per-clock `enabled` switches, the one-time move from per-clock items |
+| `lib/imageStore.js` | Image library: GIFs/JPEGs in the instance's file storage (`images/<name>.gif`), in memory for the template helper `image(name)` |
 | `lib/studioApi.js` | sendTo commands of the studio tab (HA: `websocket.py`) |
 | `lib/help.js` | Answer of the message `help` for AI agents (MCP, pi-agent); `lib/help.test.js` checks it lists every command |
 | `lib/credentials.js` | Logins typed in the settings or picked from the ioBroker credential storage |
