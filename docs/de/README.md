@@ -106,7 +106,7 @@ return [
 
 ### Bildbibliothek
 
-**Bilder** (neben Import und Export) speichert GIFs und JPEGs, auch animierte, einmal für alle Uhren der Instanz: höchstens 48 KB je Bild, unter einem Namen aus Buchstaben, Ziffern, `-` und `_`. Ein Template nutzt ein Bild mit `image('name')`:
+**Bilder** (neben Import und Export) speichert GIFs und JPEGs, auch animierte, einmal für alle Uhren der Instanz: höchstens 48 KB je Bild, unter einem Namen aus Buchstaben, Ziffern, `-` und `_`. **Aus LaMetric** übernimmt ein Icon der LaMetric-Galerie mit der Icon-Suche des Editors (animierte bleiben animiert); der Name ist zunächst `lametric_<id>`. Ein Template kann ein Galerie-Icon weiterhin direkt mit `icon: '2355'` nutzen; die Bibliothek hält es unter eigenem Namen und unabhängig von der Galerie. Ein Template nutzt ein Bild mit `image('name')`:
 
 ```js
 return [

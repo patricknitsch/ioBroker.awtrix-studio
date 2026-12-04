@@ -223,6 +223,7 @@ dd { margin: 2px 0 0; font-weight: 500; }
 .app .screen { padding: 8px; justify-content: center; }
 .app.dim .screen { opacity: .45; }
 .name { font-family: var(--ha-font-family-code, "Roboto Mono", monospace); font-weight: 500; }
+.row.wrap { flex-wrap: wrap; }
 .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .image-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; }
 .image-card .grow { min-width: 120px; display: flex; flex-direction: column; gap: 2px; }
@@ -1059,10 +1060,12 @@ class AwtrixStudioPanel extends HTMLElement {
       placeholder: this.t("image_name_placeholder") });
     const nameError = h("div", { class: "error-text", role: "alert" });
     let data = null;
+    let lametric = null;
     const file = h("input", { type: "file", id: "image-file", accept: "image/gif,image/jpeg,.gif,.jpg,.jpeg",
       onChange: async (e) => {
         const chosen = e.target.files && e.target.files[0];
         data = null;
+        lametric = null;
         status.textContent = "";
         if (!chosen) return;
         if (chosen.size > MAX_IMAGE_BYTES) { status.textContent = this.t("errors.image_too_large"); return; }
@@ -1075,13 +1078,24 @@ class AwtrixStudioPanel extends HTMLElement {
         // Name it after the file, as far as the name allows.
         if (!name.value) name.value = chosen.name.replace(/\.[^.]*$/, "").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 32);
       } });
+    // Or an icon of the LaMetric gallery, with the icon search of the editor.
+    const fromLametric = h("button", { class: "btn", type: "button", onClick: () => this._openIconPicker((value) => {
+      const id = String(value).replace(/^lametric:/, "");
+      lametric = id;
+      data = null;
+      file.value = "";
+      status.textContent = this.t("image_lametric_picked", { id });
+      if (!name.value) name.value = `lametric_${id}`;
+    }) }, icon("search"), this.t("image_from_lametric"));
     const store = h("button", { class: "btn primary", onClick: async () => {
       nameError.textContent = "";
-      if (!data) { status.textContent = this.t("image_pick_file"); return; }
+      if (!data && !lametric) { status.textContent = this.t("image_pick_file"); return; }
       const exists = this._images.some((i) => i.name === name.value.trim());
       if (exists && !(await this._confirm(this.t("image_replace_confirm", { name: name.value.trim() }), this.t("save")))) return;
       store.disabled = true;
-      const result = await this._call({ type: "awtrix_studio/images/save", name: name.value.trim(), data });
+      const message = { type: "awtrix_studio/images/save", name: name.value.trim() };
+      if (lametric) message.lametric = lametric; else message.data = data;
+      const result = await this._call(message);
       store.disabled = false;
       if (!result) return;
       if (result.errors) {
@@ -1094,6 +1108,7 @@ class AwtrixStudioPanel extends HTMLElement {
       name.value = "";
       file.value = "";
       data = null;
+      lametric = null;
       await load();
     } }, icon("upload"), this.t("image_add"));
     const load = async () => {
@@ -1109,7 +1124,8 @@ class AwtrixStudioPanel extends HTMLElement {
         h("h2", {}, this.t("images_title")),
         h("div", { class: "muted" }, this.t("images_help")),
         h("pre", { class: "code-sample" }, "return { text: '24', icon: image('xmas_tree') };"),
-        h("div", { class: "field" }, h("label", { for: "image-file" }, this.t("image_file")), file),
+        h("div", { class: "field" }, h("label", { for: "image-file" }, this.t("image_file")),
+          h("div", { class: "row wrap" }, file, h("span", { class: "muted" }, this.t("image_or")), fromLametric)),
         h("div", { class: "field" }, h("label", { for: "image-name" }, this.t("image_name")), name,
           h("div", { class: "muted" }, this.t("image_name_help")), nameError),
         h("div", { class: "row" }, store),

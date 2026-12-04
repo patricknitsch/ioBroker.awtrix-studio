@@ -106,7 +106,7 @@ return [
 
 ### Image library
 
-**Images** (next to Import and Export) keeps GIFs and JPEGs, animated ones too, once for every clock of the instance: at most 48 KB each, by a name of letters, digits, `-` and `_`. A template uses one with `image('name')`:
+**Images** (next to Import and Export) keeps GIFs and JPEGs, animated ones too, once for every clock of the instance: at most 48 KB each, by a name of letters, digits, `-` and `_`. **From LaMetric** takes an icon of the LaMetric gallery with the icon search of the editor (animated ones stay animated); its name defaults to `lametric_<id>`. A template can still use a gallery icon directly with `icon: '2355'`; the library keeps it under a name of yours and without the gallery. A template uses one with `image('name')`:
 
 ```js
 return [
