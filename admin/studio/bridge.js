@@ -51,6 +51,17 @@ export class Bridge {
     this.connection = { subscribeMessage: (callback, message) => this._subscribe(callback, message) };
   }
 
+  /** The current values of some states, for the state browser: { [id]: {val, ack, ts} }. */
+  async readValues(ids) {
+    const out = {};
+    await Promise.all(ids.map(async (id) => {
+      try {
+        out[id] = await emit(this.socket, "getState", id);
+      } catch (_err) { /* not readable */ }
+    }));
+    return out;
+  }
+
   /** Load the list of states for the pickers (once; the adapter keeps it a minute). */
   async loadStates() {
     if (!this.instances.length) return;

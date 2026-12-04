@@ -53,6 +53,7 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 - (patricknitsch) Guide to the MQTT prefix in the settings, with the list of clocks seen on MQTT
 - (patricknitsch) The studio tab follows the admin's theme (light, dark, blue, colored…), also when it is changed
 - (patricknitsch) Tests on Node.js 22, 24 and 26
+- (patricknitsch) Every state field of the studio tab has a button that opens a browser of the existing states (tree by id, search, current values)
 
 ## License
 

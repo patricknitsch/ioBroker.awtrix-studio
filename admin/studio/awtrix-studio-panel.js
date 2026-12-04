@@ -99,6 +99,9 @@ function append(el, ...children) {
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+// The state browser: how many search hits it lists, and how many values it reads at once.
+const STATE_SEARCH_LIMIT = 200;
+const STATE_VALUE_BATCH = 80;
 const ICON_PATHS = {
   menu: "M3 6h18M3 12h18M3 18h18",
   back: "M15 18l-6-6 6-6",
@@ -113,6 +116,7 @@ const ICON_PATHS = {
   up: "M6 15l6-6 6 6",
   down: "M6 9l6 6 6-6",
   reorder: "M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3",
+  tree: "M4 4h6v5H4zM14 15h6v5h-6zM7 9v8.5h7",
 };
 function icon(name) {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -259,6 +263,26 @@ pre { margin: 0; padding: 12px; border-radius: 8px; font-family: var(--ha-font-f
 .entity-list li.active, .entity-list li:hover { background: rgba(127,127,127,.16); }
 .entity-name { font-size: 14px; }
 .entity-id { font-size: 12px; }
+.entity-row { display: flex; gap: 6px; align-items: center; }
+.entity-row .entity-picker { flex: 1; min-width: 0; }
+.entity-row .entity-picker input { width: 100%; box-sizing: border-box; }
+.entity-row .icon-btn { flex: none; width: 40px; height: 40px; border: 1px solid var(--divider-color, #c4c7cc); border-radius: 8px; }
+.state-tree { overflow: auto; min-height: 240px; flex: 1; border: 1px solid var(--divider-color, #e3e5e8); border-radius: 10px; padding: 4px; }
+.state-tree ul { list-style: none; margin: 0; padding: 0 0 0 18px; }
+.state-tree > ul { padding: 0; }
+.tree-row { font: inherit; display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 6px 8px; border: none; border-radius: 8px;
+  background: none; color: inherit; cursor: pointer; min-width: 0; }
+.tree-row:hover, .tree-row:focus-visible { background: rgba(127,127,127,.16); outline: none; }
+.tree-row.selected { background: color-mix(in srgb, var(--primary-color, #0277bd) 22%, transparent); }
+.tree-row .icon { width: 16px; height: 16px; flex: none; transition: transform .15s; }
+.tree-row.open > .icon { transform: rotate(90deg); }
+.tree-row .tree-spacer { width: 16px; flex: none; }
+.tree-label { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tree-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-key { font-size: 14px; }
+.tree-name { font-size: 12px; }
+.tree-count, .tree-value { flex: none; font-size: 12px; }
+.tree-value { font-family: var(--ha-font-family-code, "Roboto Mono", monospace); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notifications { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .notification { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .notification .grow { min-width: 0; overflow-wrap: anywhere; }
@@ -384,6 +408,7 @@ class AwtrixStudioPanel extends HTMLElement {
     Object.keys(this._subs).forEach((key) => this._stop(key));
     clearInterval(this._cycleTimer);
     clearTimeout(this._previewTimer);
+    this._closeStatePicker();
   }
 
   // ---------------------------------------------------------------- setup
@@ -556,6 +581,7 @@ class AwtrixStudioPanel extends HTMLElement {
 
   _showOverview() {
     this._closeIconPicker();
+    this._closeStatePicker();
     this._view = { name: "overview" };
     this._stop("preview");
     clearInterval(this._cycleTimer);
@@ -1823,7 +1849,182 @@ class AwtrixStudioPanel extends HTMLElement {
         pick(shown[active].id);
       }
     });
-    return h("div", { class: "entity-picker" }, input, list);
+    const browse = h("button", { class: "icon-btn", type: "button", "aria-label": this.t("state_browse"), title: this.t("state_browse"),
+      onClick: () => this._openStatePicker(input.value.trim(), pick) }, icon("tree"));
+    return h("div", { class: "entity-row" }, h("div", { class: "entity-picker" }, input, list), browse);
+  }
+
+  // ------------------------------------------------------------- state browser
+
+  /** The states as a tree of their id parts: { children: Map<part, node>, item?, count }. */
+  _stateTree() {
+    const items = this._entityIndex();
+    if (this._stateTreeCache && this._stateTreeCache.items === items) return this._stateTreeCache.root;
+    const root = { children: new Map(), count: 0, path: "" };
+    for (const item of items) {
+      let node = root;
+      node.count += 1;
+      const parts = item.id.split(".");
+      parts.forEach((part, i) => {
+        let child = node.children.get(part);
+        if (!child) {
+          child = { children: new Map(), count: 0, path: parts.slice(0, i + 1).join(".") };
+          node.children.set(part, child);
+        }
+        child.count += 1;
+        node = child;
+      });
+      node.item = item;
+    }
+    this._stateTreeCache = { items, root };
+    return root;
+  }
+
+  /**
+   * A dialog that browses the existing states as a tree, like the admin's object list, or lists
+   * those matching a search. The current id is opened and marked.
+   */
+  _openStatePicker(current, onPick) {
+    this._closeStatePicker();
+    this._closeIconPicker();
+    const root = this._stateTree();
+    const search = h("input", { class: "picker-search", type: "search", placeholder: this.t("state_browse_search"), autocomplete: "off", spellcheck: "false",
+      "aria-label": this.t("state_browse_search") });
+    const status = h("div", { class: "muted", role: "status" });
+    const tree = h("div", { class: "state-tree", role: "tree", "aria-label": this.t("state_browse") });
+    const open = new Set();
+    // Open the way to the current id (or to the deepest part of it that exists).
+    const parts = current ? current.split(".") : [];
+    for (let i = 1; i < parts.length; i++) open.add(parts.slice(0, i).join("."));
+    // Values of the states shown, read once each while the dialog is open.
+    const values = new Map();
+    const valueCells = new Map();
+    let readTimer = null;
+    const readValues = () => {
+      for (const id of valueCells.keys()) showValue(id);
+      clearTimeout(readTimer);
+      readTimer = setTimeout(async () => {
+        const ids = [...valueCells.keys()].filter((id) => !values.has(id)).slice(0, STATE_VALUE_BATCH);
+        if (!ids.length || typeof this._hass.readValues !== "function") return;
+        ids.forEach((id) => values.set(id, undefined));
+        const read = await this._hass.readValues(ids).catch(() => ({}));
+        for (const id of ids) {
+          values.set(id, read[id]);
+          showValue(id);
+        }
+      }, 120);
+    };
+    const showValue = (id) => {
+      const cell = valueCells.get(id);
+      const state = values.get(id);
+      if (!cell || !state || state.val === undefined) return;
+      const item = this._hass.states[id];
+      const unit = item?.attributes?.unit_of_measurement;
+      const text = state.val === null ? "null" : typeof state.val === "object" ? JSON.stringify(state.val) : String(state.val);
+      cell.textContent = unit && typeof state.val === "number" ? `${text} ${unit}` : text;
+      cell.title = cell.textContent;
+    };
+    const choose = (id) => {
+      this._closeStatePicker();
+      onPick(id);
+    };
+    const leafRow = (item, label) => {
+      const value = h("span", { class: "muted tree-value" });
+      valueCells.set(item.id, value);
+      const row = h("button", { class: `tree-row${item.id === current ? " selected" : ""}`, type: "button", role: "treeitem", "data-id": item.id,
+        onClick: () => choose(item.id) },
+        h("span", { class: "tree-spacer" }),
+        h("span", { class: "tree-label" }, h("span", { class: "tree-key" }, label),
+          item.name ? h("span", { class: "muted tree-name" }, item.name) : null),
+        value);
+      return row;
+    };
+    const branch = (node) => {
+      const list = h("ul", { role: "group" });
+      const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      for (const key of keys) {
+        const child = node.children.get(key);
+        const li = h("li", {});
+        if (child.item) li.append(leafRow(child.item, key));
+        if (child.children.size) {
+          const isOpen = open.has(child.path);
+          const sub = h("div", {});
+          const row = h("button", { class: `tree-row${isOpen ? " open" : ""}`, type: "button", role: "treeitem", "aria-expanded": isOpen ? "true" : "false",
+            onClick: () => {
+              const nowOpen = !open.has(child.path);
+              if (nowOpen) open.add(child.path); else open.delete(child.path);
+              row.classList.toggle("open", nowOpen);
+              row.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+              if (nowOpen) sub.replaceChildren(branch(child)); else clear(sub);
+              readValues();
+            } },
+            icon("next"),
+            h("span", { class: "tree-label" }, h("span", { class: "tree-key" }, key)),
+            h("span", { class: "muted tree-count" }, String(child.count)));
+          if (isOpen) sub.append(branch(child));
+          li.append(row, sub);
+        }
+        list.append(li);
+      }
+      return list;
+    };
+    const render = () => {
+      valueCells.clear();
+      const query = search.value.trim();
+      if (query) {
+        const found = this._matchEntities(query, STATE_SEARCH_LIMIT);
+        const list = h("ul", { role: "group" }, ...found.map((item) => h("li", {}, leafRow(item, item.id))));
+        tree.replaceChildren(list);
+        status.textContent = !found.length ? this.t("state_browse_none")
+          : found.length >= STATE_SEARCH_LIMIT ? this.t("state_browse_more", { count: STATE_SEARCH_LIMIT }) : "";
+      } else {
+        tree.replaceChildren(branch(root));
+        status.textContent = root.count ? "" : this.t("state_browse_none");
+      }
+      readValues();
+    };
+    search.addEventListener("input", () => {
+      clearTimeout(this._stateSearchTimer);
+      this._stateSearchTimer = setTimeout(render, 150);
+    });
+    search.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); tree.querySelector(".tree-row")?.focus(); }
+    });
+    // Up and down move between the rows, as in a list.
+    tree.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const rows = [...tree.querySelectorAll(".tree-row")];
+      const at = rows.indexOf(/** @type {HTMLElement} */ (this.shadowRoot.activeElement));
+      if (at < 0) return;
+      e.preventDefault();
+      if (e.key === "ArrowUp" && at === 0) search.focus();
+      else rows[Math.min(rows.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)))].focus();
+    });
+    const dialog = h("div", { class: "picker", role: "dialog", "aria-modal": "true", "aria-label": this.t("state_browse") },
+      h("div", { class: "row between" }, h("h2", {}, this.t("state_browse")),
+        h("button", { class: "icon-btn", type: "button", "aria-label": this.t("cancel"), onClick: () => this._closeStatePicker() }, icon("close"))),
+      h("div", { class: "muted" }, this.t("state_browse_help")),
+      search, status, tree);
+    this._statePicker = h("div", { class: "picker-backdrop", onClick: (e) => { if (e.target === this._statePicker) this._closeStatePicker(); } }, dialog);
+    this._statePicker.addEventListener("keydown", (e) => { if (e.key === "Escape") this._closeStatePicker(); });
+    this._statePickerTimer = () => clearTimeout(readTimer);
+    this.shadowRoot.append(this._statePicker);
+    render();
+    const selected = tree.querySelector(".tree-row.selected");
+    if (selected) {
+      selected.scrollIntoView({ block: "center" });
+      selected.focus();
+    } else {
+      search.focus();
+    }
+  }
+
+  _closeStatePicker() {
+    clearTimeout(this._stateSearchTimer);
+    if (this._statePickerTimer) this._statePickerTimer();
+    this._statePickerTimer = null;
+    if (this._statePicker) this._statePicker.remove();
+    this._statePicker = null;
   }
 
   // ------------------------------------------------------------- icons
