@@ -4,7 +4,7 @@ Apps, Indikatoren und Benachrichtigungen für Uhren mit [AWTRIX NG](https://blue
 
 ## Voraussetzungen
 
-- js-controller 6.0.11 oder neuer, Admin 7.6.17 oder neuer, Node.js 22 oder neuer
+- js-controller 6.0.11 oder neuer, Admin 7.9.0 oder neuer, Node.js 22 oder neuer
 - Eine Uhr mit **AWTRIX NG** (Ulanzi TC001 oder TC002 mit NG geflasht, oder Eigenbau), MQTT auf ihrer Webseite eingeschaltet (**System → MQTT**)
 - Ein MQTT-Broker, den die Uhr schon nutzt – oder keiner: Der Adapter kann selbst Broker sein
 
@@ -17,13 +17,25 @@ Apps, Indikatoren und Benachrichtigungen für Uhren mit [AWTRIX NG](https://blue
 | MQTT-Modus | **Client eines vorhandenen Brokers** (Mosquitto, MQTT-Adapter …) oder **Eigener Broker**: Die Uhren verbinden sich mit diesem Adapter. |
 | Broker-Adresse, Port, TLS | Client-Modus: wo der Broker läuft. |
 | Lauschen auf, Port | Eigener Broker: wo der Adapter lauscht (Standard 1883). In den MQTT-Einstellungen der Uhren den ioBroker-Host und diesen Port eintragen. |
+| Anmeldung für MQTT | **Hier eingegeben** (Benutzername und Passwort darunter) oder **Aus den ioBroker-Zugangsdaten**: ein Login, einmal unter Systemeinstellungen → Zugangsdaten hinterlegt (Admin 7.9 oder neuer) und hier ausgewählt. |
 | Benutzername, Passwort | Client: Anmeldung am Broker. Eigener Broker: was die Uhren senden müssen (leer: ohne Anmeldung). |
 
 `info.connection` ist grün, solange der Adapter mit dem Broker verbunden ist bzw. sein eigener Broker läuft.
 
 ### Reiter Uhren
 
-Eine Zeile pro Uhr: Name, **MQTT-Präfix** (Webseite der Uhr, System → MQTT, z. B. `awtrix_1f1b94`) und ob sie aktiv ist. Benutzername und Passwort der Webseite der Uhren sind nur nötig, wenn die Seite geschützt ist: Damit werden animierte Icons auf der Uhr gespeichert und die Reihenfolge der Apps gesetzt.
+Eine Zeile pro Uhr: Name, **MQTT-Präfix** und ob sie aktiv ist. Die Anmeldung für die Webseite der Uhren (eingegeben oder aus den ioBroker-Zugangsdaten) ist nur nötig, wenn die Seite geschützt ist: Damit werden animierte Icons auf der Uhr gespeichert und die Reihenfolge der Apps gesetzt.
+
+#### Das MQTT-Präfix finden
+
+1. Die Webseite der Uhr im Browser öffnen. Die Uhr zeigt ihre IP-Adresse beim Start; der Router listet sie ebenfalls.
+2. Unter **System → MQTT** MQTT einschalten und den Broker eintragen:
+   - Client-Modus: Adresse, Port und Anmeldung deines Brokers (wie im Reiter MQTT);
+   - eigener Broker: die Adresse des ioBroker-Hosts, der Port aus dem Reiter MQTT und, falls gesetzt, Benutzername und Passwort.
+3. Das Feld **Prefix** auf dieser Seite ist das MQTT-Präfix, z. B. `awtrix_1f1b94` (es darf `/` enthalten). Genau so in die Tabelle eintragen.
+4. Auf der Uhr speichern: Sie startet neu und verbindet sich.
+
+Solange die Instanz läuft, listet der Reiter Uhren jede AWTRIX-NG-Uhr, die sie per MQTT sieht, mit Präfix, IP-Adresse und Firmware und ob sie schon eingerichtet ist. Eine Uhr, die noch nicht in der Tabelle steht, wird außerdem einmal im Log genannt (*Found an AWTRIX NG clock with the MQTT prefix …*).
 
 ## Der Studio-Tab
 
@@ -110,6 +122,18 @@ Aus einem Skript:
 
 ```js
 sendTo('awtrix-studio.0', 'notify', { clock: 'awtrix_1f1b94', text: 'Hallo', icon: '2355', durationMs: 5000 });
+```
+
+## Log
+
+Auf Stufe info meldet das Log, wann der Adapter sich mit dem Broker verbindet (bzw. sein eigener Broker startet), wann sich eine Uhr mit dem eigenen Broker verbindet oder abgewiesen wird, wann eine Uhr online kommt oder offline geht, ihre Firmware, IP-Adresse und Displaygröße, und Uhren per MQTT, die noch nicht eingerichtet sind.
+
+## KI-Agenten (MCP)
+
+Die Instanz beantwortet die Nachricht `help` mit einer Beschreibung ihrer Nachrichten und Datenpunkte, geschrieben für KI-Agenten wie den MCP-Server von ioBroker (`send_to`) oder ioBroker.pi-agent, und meldet das in `common.supportedMessages.help`. Ein Agent liest sie vor seinem ersten `sendTo`; danach kann er Benachrichtigungen zeigen (`notify`), Apps schalten und über die Datenpunkte durch die Schleife blättern – Apps anlegen kann er nicht.
+
+```js
+sendTo('awtrix-studio.0', 'help', {}, answer => console.log(answer.help));
 ```
 
 ## Icons

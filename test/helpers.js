@@ -15,7 +15,8 @@ const { StateCache } = require('../lib/stateCache');
 function fakeStates(objects) {
 	const subscribed = new Set();
 	const cache = new StateCache({
-		getState: async id => (id in objects ? { val: objects[id].val, ts: 1, lc: 1, ack: true, from: '', q: 0 } : null),
+		getState: async id =>
+			id in objects ? { val: objects[id].val, ts: 1, lc: 1, ack: true, from: '', q: 0 } : null,
 		getObject: async id =>
 			id in objects
 				? /** @type {any} */ ({ _id: id, type: 'state', common: objects[id].common || {}, native: {} })

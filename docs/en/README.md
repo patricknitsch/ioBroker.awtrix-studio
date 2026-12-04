@@ -4,7 +4,7 @@ Apps, indicators and notifications for clocks running [AWTRIX NG](https://bluefo
 
 ## Requirements
 
-- js-controller 6.0.11 or newer, admin 7.6.17 or newer, Node.js 22 or newer
+- js-controller 6.0.11 or newer, admin 7.9.0 or newer, Node.js 22 or newer
 - A clock running **AWTRIX NG** (Ulanzi TC001 or TC002 flashed with NG, or a DIY clock), with MQTT switched on in its web page (**System → MQTT**)
 - Either an MQTT broker the clock already uses, or none: the adapter can be the broker
 
@@ -17,13 +17,25 @@ Apps, indicators and notifications for clocks running [AWTRIX NG](https://bluefo
 | MQTT mode | **Client of an existing broker** (Mosquitto, the MQTT adapter…) or **Own broker**: the clocks connect to this adapter. |
 | Broker address, Port, TLS | Client mode: where the broker is. |
 | Listen on, Port | Own broker: where the adapter listens (default 1883). Point the clocks' MQTT settings to the ioBroker host and this port. |
+| Login for MQTT | **Typed here** (user name and password below) or **From the ioBroker credentials**: a login kept once under System settings → Credentials (admin 7.9 or newer) and picked here. |
 | User name, Password | Client: the login at the broker. Own broker: what the clocks must send (empty: no login). |
 
 `info.connection` is green while the adapter is connected to the broker, or while its own broker runs.
 
 ### Clocks tab
 
-One line per clock: a name, its **MQTT prefix** (the clock's web page, System → MQTT, e.g. `awtrix_1f1b94`) and whether it is active. The user name and password of the clocks' web page are only needed when the page is protected: they are used to store animated icons on the clock and to set the order of the apps.
+One line per clock: a name, its **MQTT prefix** and whether it is active. The login of the clocks' web page (typed, or from the ioBroker credentials) is only needed when the page is protected: it is used to store animated icons on the clock and to set the order of the apps.
+
+#### Finding the MQTT prefix
+
+1. Open the clock's web page in a browser. The clock shows its IP address when it starts; your router lists it too.
+2. Go to **System → MQTT** and switch MQTT on. Enter the broker:
+   - client mode: the address, port and login of your broker (the same as in the MQTT tab);
+   - own broker: the address of the ioBroker host, the port of the MQTT tab and, if set, its user name and password.
+3. The field **Prefix** on that page is the MQTT prefix, for example `awtrix_1f1b94` (it may contain `/`). Enter it in the table, exactly as written there.
+4. Save on the clock: it restarts and connects.
+
+While the instance runs, the Clocks tab lists every AWTRIX NG clock it sees on MQTT, with its prefix, IP address and firmware, and whether it is set up already. A clock that is not in the table yet is also named once in the log (*Found an AWTRIX NG clock with the MQTT prefix …*).
 
 ## The studio tab
 
@@ -110,6 +122,18 @@ From a script:
 
 ```js
 sendTo('awtrix-studio.0', 'notify', { clock: 'awtrix_1f1b94', text: 'Hello', icon: '2355', durationMs: 5000 });
+```
+
+## Log
+
+At the level info the log tells when the adapter connects to the broker (or its own broker starts), when a clock connects to the own broker or is refused, when a clock comes online or goes offline, its firmware, IP address and screen size, and clocks seen on MQTT that are not set up.
+
+## AI agents (MCP)
+
+The instance answers the message `help` with a description of its messages and states, written for AI agents such as the MCP server of ioBroker (`send_to`) or ioBroker.pi-agent, and declares it in `common.supportedMessages.help`. An agent reads it before its first `sendTo`; it can then show notifications (`notify`), switch apps and move through the loop through the states, but it does not create apps.
+
+```js
+sendTo('awtrix-studio.0', 'help', {}, answer => console.log(answer.help));
 ```
 
 ## Icons

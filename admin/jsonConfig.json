@@ -25,8 +25,14 @@
 					"type": "select",
 					"label": "MQTT mode",
 					"options": [
-						{ "label": "Client of an existing broker", "value": "client" },
-						{ "label": "Own broker (the clocks connect to this adapter)", "value": "server" }
+						{
+							"label": "Client of an existing broker",
+							"value": "client"
+						},
+						{
+							"label": "Own broker (the clocks connect to this adapter)",
+							"value": "server"
+						}
 					],
 					"newLine": true,
 					"xs": 12,
@@ -82,6 +88,37 @@
 					"lg": 2,
 					"xl": 2
 				},
+				"mqttLoginSource": {
+					"type": "select",
+					"label": "Login for MQTT",
+					"options": [
+						{
+							"label": "Typed here",
+							"value": "manual"
+						},
+						{
+							"label": "From the ioBroker credentials",
+							"value": "credential"
+						}
+					],
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"mqttCredential": {
+					"type": "credential",
+					"label": "Credential",
+					"help": "Select a login (user name and password) kept under System settings → Credentials.",
+					"hidden": "data.mqttLoginSource !== 'credential'",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"username": {
 					"type": "text",
 					"label": "User name",
@@ -91,7 +128,8 @@
 					"sm": 12,
 					"md": 6,
 					"lg": 4,
-					"xl": 4
+					"xl": 4,
+					"hidden": "data.mqttLoginSource === 'credential'"
 				},
 				"password": {
 					"type": "password",
@@ -102,7 +140,8 @@
 					"sm": 12,
 					"md": 6,
 					"lg": 4,
-					"xl": 4
+					"xl": 4,
+					"hidden": "data.mqttLoginSource === 'credential'"
 				}
 			}
 		},
@@ -120,6 +159,47 @@
 					"lg": 12,
 					"xl": 12
 				},
+				"prefixHeader": {
+					"type": "header",
+					"text": "Find the MQTT prefix of a clock",
+					"size": 4,
+					"newLine": true
+				},
+				"prefixSteps": {
+					"type": "staticText",
+					"text": "1. Open the clock's web page: the clock shows its IP address when it starts, your router lists it too. 2. Under System → MQTT, switch MQTT on and enter the broker: the address of your broker, or of the ioBroker host when this adapter is the broker, with its port and login. 3. The field Prefix there is the MQTT prefix, e.g. awtrix_1f1b94: enter it in the table below. Save on the clock: it restarts and connects.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"discovered": {
+					"type": "textSendTo",
+					"command": "discover",
+					"container": "div",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"discoveredNote": {
+					"type": "staticText",
+					"text": "Clocks this running instance has seen on MQTT. A clock appears here within about 10 seconds of connecting; reopen the settings to refresh the list.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12,
+					"style": {
+						"fontSize": "smaller",
+						"opacity": 0.7
+					}
+				},
 				"clocks": {
 					"type": "table",
 					"newLine": true,
@@ -128,7 +208,9 @@
 					"md": 12,
 					"lg": 12,
 					"xl": 12,
-					"uniqueColumns": ["prefix"],
+					"uniqueColumns": [
+						"prefix"
+					],
 					"items": [
 						{
 							"type": "checkbox",
@@ -171,6 +253,37 @@
 					"lg": 12,
 					"xl": 12
 				},
+				"httpLoginSource": {
+					"type": "select",
+					"label": "Login for the web page",
+					"options": [
+						{
+							"label": "Typed here",
+							"value": "manual"
+						},
+						{
+							"label": "From the ioBroker credentials",
+							"value": "credential"
+						}
+					],
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"httpCredential": {
+					"type": "credential",
+					"label": "Credential",
+					"help": "Select a login (user name and password) kept under System settings → Credentials.",
+					"hidden": "data.httpLoginSource !== 'credential'",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"httpUsername": {
 					"type": "text",
 					"label": "User name of the web page",
@@ -179,7 +292,8 @@
 					"sm": 12,
 					"md": 6,
 					"lg": 4,
-					"xl": 4
+					"xl": 4,
+					"hidden": "data.httpLoginSource === 'credential'"
 				},
 				"httpPassword": {
 					"type": "password",
@@ -190,7 +304,8 @@
 					"sm": 12,
 					"md": 6,
 					"lg": 4,
-					"xl": 4
+					"xl": 4,
+					"hidden": "data.httpLoginSource === 'credential'"
 				}
 			}
 		}

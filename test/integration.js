@@ -13,7 +13,12 @@ tests.integration(path.join(__dirname, '..'), {
 				this.timeout(30000);
 				harness = getHarness();
 				await harness.changeAdapterConfig('awtrix-studio', {
-					native: { mqttMode: 'server', ip: '127.0.0.1', port: PORT, clocks: [{ enabled: true, name: 'Test', prefix: 'awtrix_it' }] },
+					native: {
+						mqttMode: 'server',
+						ip: '127.0.0.1',
+						port: PORT,
+						clocks: [{ enabled: true, name: 'Test', prefix: 'awtrix_it' }],
+					},
 				});
 				await harness.startAdapterAndWait();
 				await new Promise(resolve => setTimeout(resolve, 3000));
@@ -39,11 +44,16 @@ tests.integration(path.join(__dirname, '..'), {
 				await new Promise(resolve => clock.subscribe('awtrix_it/cmd/#', resolve));
 
 				const answer = await new Promise(resolve =>
-					harness.sendTo('awtrix-studio.0', 'save', {
-						entry_id: 'awtrix_it',
-						kind: 'app',
-						data: { mode: 'template', app_name: 'hello', template: "return { text: 'Hi' };" },
-					}, resolve),
+					harness.sendTo(
+						'awtrix-studio.0',
+						'save',
+						{
+							entry_id: 'awtrix_it',
+							kind: 'app',
+							data: { mode: 'template', app_name: 'hello', template: "return { text: 'Hi' };" },
+						},
+						resolve,
+					),
 				);
 				expect(answer.result).to.deep.equal({ subentry_id: 'app:hello' });
 				await new Promise(resolve => setTimeout(resolve, 1500));
@@ -52,6 +62,29 @@ tests.integration(path.join(__dirname, '..'), {
 				expect(enabled?.val).to.equal(true);
 				const obj = await harness.objects.getObjectAsync('awtrix-studio.0.awtrix_it.apps.hello');
 				expect(obj?.native?.awtrixStudio?.kind).to.equal('app');
+				clock.end(true);
+			}).timeout(20000);
+
+			it('answers help for AI agents and lists the clocks seen on MQTT', async () => {
+				const help = await new Promise(resolve => harness.sendTo('awtrix-studio.0', 'help', {}, resolve));
+				expect(help.help).to.include('notify');
+				expect(help.commands.map(c => c.command)).to.include('discover');
+				const mqtt = require('mqtt');
+				const clock = mqtt.connect(`mqtt://127.0.0.1:${PORT}`, { clientId: 'newclock' });
+				await new Promise(resolve => clock.on('connect', resolve));
+				clock.publish(
+					'awtrix_new/state/device',
+					JSON.stringify({ version: '1.2.3', uptimeSeconds: 5, ipAddress: '192.168.1.77' }),
+				);
+				await new Promise(resolve => setTimeout(resolve, 500));
+				const found = await new Promise(resolve => harness.sendTo('awtrix-studio.0', 'discover', {}, resolve));
+				expect(found.result).to.deep.include({
+					prefix: 'awtrix_new',
+					ip: '192.168.1.77',
+					version: '1.2.3',
+					configured: false,
+				});
+				expect(found.text).to.include('awtrix_new');
 				clock.end(true);
 			}).timeout(20000);
 		});

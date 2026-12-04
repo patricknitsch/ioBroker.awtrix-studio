@@ -9,29 +9,77 @@
 			html,
 			body {
 				margin: 0;
-				height: 100%;
+				min-height: 100%;
 				font-family: Roboto, system-ui, sans-serif;
 				background: var(--primary-background-color);
 				color: var(--primary-text-color);
 			}
+			/*
+			 * The colors of the admin's themes (adapter-react-v5): the panel reads them through the
+			 * same CSS variables as in Home Assistant.
+			 */
 			:root {
-				--primary-background-color: #f4f5f7;
-				--card-background-color: #fff;
-				--primary-text-color: #1f2328;
-				--secondary-text-color: #5f6368;
-				--divider-color: #e3e5e8;
+				--primary-background-color: #f5f5f5;
+				--card-background-color: #ffffff;
+				--primary-text-color: rgba(0, 0, 0, 0.87);
+				--secondary-text-color: rgba(0, 0, 0, 0.6);
+				--disabled-color: rgba(0, 0, 0, 0.38);
+				--divider-color: rgba(0, 0, 0, 0.12);
+				--primary-color: #3399cc;
+				--text-primary-color: #ffffff;
+				--app-header-background-color: #3399cc;
+				--app-header-text-color: #ffffff;
+				--success-color: #2b9800;
+				--warning-color: #b26a00;
+				--error-color: #d32f2f;
+				color-scheme: light;
+			}
+			:root.theme-dark {
+				--primary-background-color: #121212;
+				--card-background-color: #1e1e1e;
+				--primary-text-color: #ffffff;
+				--secondary-text-color: rgba(255, 255, 255, 0.7);
+				--disabled-color: rgba(255, 255, 255, 0.5);
+				--divider-color: rgba(255, 255, 255, 0.12);
+				--primary-color: #4dabf5;
+				--text-primary-color: rgba(0, 0, 0, 0.87);
+				--app-header-background-color: #272727;
+				--app-header-text-color: #ffffff;
+				--success-color: #8dff7a;
+				--warning-color: #ffb74d;
+				--error-color: #f5614d;
+				color-scheme: dark;
+			}
+			:root.theme-blue {
+				--primary-background-color: #151d21;
+				--card-background-color: #1d2a30;
+				--primary-text-color: #ffffff;
+				--secondary-text-color: rgba(255, 255, 255, 0.7);
+				--disabled-color: rgba(255, 255, 255, 0.5);
+				--divider-color: rgba(255, 255, 255, 0.12);
+				--primary-color: #4dabf5;
+				--text-primary-color: rgba(0, 0, 0, 0.87);
+				--app-header-background-color: #2a3135;
+				--app-header-text-color: #ffffff;
+				--success-color: #8dff7a;
+				--warning-color: #ffb74d;
+				--error-color: #f5614d;
+				color-scheme: dark;
+			}
+			:root.theme-colored {
 				--primary-color: #3399cc;
 				--app-header-background-color: #3399cc;
 			}
-			:root.dark {
-				--primary-background-color: #121212;
-				--card-background-color: #1e1e1e;
-				--primary-text-color: #e8eaed;
-				--secondary-text-color: #9aa0a6;
-				--divider-color: #3c4043;
-				--primary-color: #4dabf5;
-				--app-header-background-color: #272727;
-				color-scheme: dark;
+			:root.theme-PT {
+				--primary-color: #0f99de;
+				--app-header-background-color: #0f99de;
+			}
+			:root.theme-NW {
+				--primary-color: #00af78;
+			}
+			:root.theme-HA {
+				--primary-color: #db0a33;
+				--text-primary-color: #ffffff;
 			}
 			#start {
 				padding: 24px;
@@ -44,16 +92,53 @@
 			import './studio/awtrix-studio-panel.js';
 			import { start } from './studio/bridge.js';
 
-			// The admin's theme: from the address, else the one admin keeps, else the system's.
-			const params = new URLSearchParams(window.location.search);
-			let theme = params.get('react') || params.get('theme') || '';
-			try {
-				theme = theme || window.localStorage.getItem('App.themeName') || '';
-			} catch {
-				// private mode
+			const DARK = ['dark', 'blue', 'NW', 'HA'];
+
+			/** Take the colors of an admin theme (light, dark, blue, colored, PT, NW, HA). */
+			function applyTheme(name) {
+				let theme = name;
+				if (!theme) {
+					const params = new URLSearchParams(window.location.search);
+					theme = params.get('react') || params.get('theme') || '';
+				}
+				if (!theme) {
+					try {
+						theme = window.localStorage.getItem('App.themeName') || '';
+					} catch {
+						// private mode
+					}
+				}
+				if (!theme) {
+					theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				}
+				const root = document.documentElement;
+				root.className = '';
+				// Dark themes take the dark palette, then their own accent.
+				if (DARK.includes(theme)) {
+					root.classList.add(theme === 'blue' ? 'theme-blue' : 'theme-dark');
+				}
+				root.classList.add(`theme-${theme}`);
 			}
-			const dark = theme ? /dark|blue/.test(theme) : window.matchMedia('(prefers-color-scheme: dark)').matches;
-			document.documentElement.classList.toggle('dark', dark);
+			applyTheme();
+
+			// The admin tells its frames when the user picks another theme.
+			window.addEventListener('message', event => {
+				if (event.origin !== window.location.origin) {
+					return;
+				}
+				const data = event.data;
+				if (data && typeof data === 'object' && data.type === 'updateTheme') {
+					applyTheme(String(data.themeName || ''));
+				} else if (data === 'updateTheme') {
+					let saved = '';
+					try {
+						saved = window.localStorage.getItem('App.themeName') || '';
+					} catch {
+						// private mode
+					}
+					applyTheme(saved);
+				}
+			});
 
 			const panel = document.createElement('awtrix-studio-panel');
 			start(window.io, panel)

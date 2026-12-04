@@ -99,19 +99,26 @@
 		],
 		"globalDependencies": [
 			{
-				"admin": ">=7.6.17"
+				"admin": ">=7.9.0"
 			}
 		],
-		"messagebox": true
+		"messagebox": true,
+		"supportedMessages": {
+			"help": true
+		}
 	},
 	"native": {
 		"mqttMode": "client",
 		"host": "",
 		"port": 1883,
 		"ssl": false,
+		"mqttLoginSource": "manual",
+		"mqttCredential": "",
 		"username": "",
 		"password": "",
 		"ip": "0.0.0.0",
+		"httpLoginSource": "manual",
+		"httpCredential": "",
 		"httpUsername": "",
 		"httpPassword": "",
 		"clocks": []

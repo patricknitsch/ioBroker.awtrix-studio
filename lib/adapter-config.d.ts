@@ -11,8 +11,10 @@ interface ClockConfig {
 	prefix?: string;
 }
 
-type _AdapterConfig = Omit<typeof native, 'clocks' | 'mqttMode'> & {
+type _AdapterConfig = Omit<typeof native, 'clocks' | 'mqttMode' | 'mqttLoginSource' | 'httpLoginSource'> & {
 	mqttMode: 'client' | 'server';
+	mqttLoginSource: 'manual' | 'credential';
+	httpLoginSource: 'manual' | 'credential';
 	clocks: ClockConfig[];
 };
 

@@ -19,6 +19,8 @@ Guidelines for working on **ioBroker.awtrix-studio**, an ioBroker adapter for cl
 | `lib/icons.js`, `lib/images.js`, `lib/clockFiles.js` | LaMetric icons, image conversion (pure JS), the clock's web server |
 | `lib/itemStore.js` | Items as channel objects (`native.awtrixStudio`) with `enabled` states |
 | `lib/studioApi.js` | sendTo commands of the studio tab (HA: `websocket.py`) |
+| `lib/help.js` | Answer of the message `help` for AI agents (MCP, pi-agent); `lib/help.test.js` checks it lists every command |
+| `lib/credentials.js` | Logins typed in the settings or picked from the ioBroker credential storage |
 | `admin/tab.html`, `admin/studio/` | Studio tab: the HA panel (plain web component) and `bridge.js`, which offers the `hass` API on top of the admin socket |
 | `admin/jsonConfig.json`, `admin/i18n/*.json` | Instance settings and translations |
 | `docs/en/README.md`, `docs/de/README.md` | User documentation |
@@ -30,6 +32,7 @@ Guidelines for working on **ioBroker.awtrix-studio**, an ioBroker adapter for cl
 - Everything from the tab or an import goes through `lib/validation.js`; user text reaches generated templates only as JSON literals.
 - Templates never get objects of the adapter's realm (see the prelude in `lib/templateEngine.js`).
 - Code, comments, logs and commits in English; tab strings in `admin/studio/i18n.js` (English) and `admin/studio/i18n-iobroker.js` (ioBroker wording, German).
+- A new sendTo command or state goes into `lib/help.js` too.
 - Every new module or fix gets a `lib/<module>.test.js` (mocha + chai, no network; fakes in `test/helpers.js`).
 
 ## Checks
