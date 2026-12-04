@@ -17,7 +17,7 @@ const { COMMANDS, HELP } = require('./lib/help');
 const C = require('./lib/constants');
 const { AwtrixNGDriver } = require('./lib/driver');
 const { IconStore } = require('./lib/icons');
-const { ItemStore, itemPath } = require('./lib/itemStore');
+const { ItemStore, itemPath, runsOn, ROOT } = require('./lib/itemStore');
 const { MqttTransport } = require('./lib/mqttTransport');
 const { StateCache } = require('./lib/stateCache');
 const { StudioApi } = require('./lib/studioApi');
@@ -51,6 +51,8 @@ class AwtrixStudio extends utils.Adapter {
 		this.icons = null;
 		this.api = null;
 		this.store = new ItemStore(this);
+		/** @type {import('./lib/clockManager').Item[]} all items, shared by the clocks */
+		this.items = [];
 		this.infoTimers = new Map();
 		/** @type {Map<string, {prefix: string, ip: string, version: string, seen: number}>} */
 		this.seen = new Map();
@@ -144,10 +146,22 @@ class AwtrixStudio extends utils.Adapter {
 			icons: this.icons,
 			log: this.log,
 			timers: this.timers,
-			applyItems: clock => this.applyItems(clock),
+			items: () => this.items,
+			applyItems: () => this.applyItems(),
 			setEnabled: (clock, id, enabled) => this.setEnabled(clock, id, enabled),
 			listStates: () => this.listStates(),
 		});
+
+		// The apps, indicators and notifications, shared by the clocks.
+		await this.store.ensureFolders();
+		try {
+			await this.store.migrate(this.log);
+		} catch (err) {
+			this.log.error(
+				`Cannot move the items of the clocks to the shared items: ${err instanceof Error ? err.message : String(err)}`,
+			);
+		}
+		this.items = await this.store.load();
 
 		const seen = new Set();
 		for (const entry of Array.isArray(config.clocks) ? config.clocks : []) {
@@ -160,6 +174,12 @@ class AwtrixStudio extends utils.Adapter {
 				continue;
 			}
 			const dev = clockId(prefix);
+			if (dev === ROOT || dev === 'info') {
+				this.log.warn(
+					`Ignoring the clock with the MQTT prefix "${prefix}": its objects would clash with "${dev}"`,
+				);
+				continue;
+			}
 			if (seen.has(dev)) {
 				this.log.warn(`Ignoring the second clock with the MQTT prefix "${prefix}"`);
 				continue;
@@ -308,7 +328,7 @@ class AwtrixStudio extends utils.Adapter {
 			native: { prefix },
 		});
 		await this.createClockStates(dev);
-		await this.store.ensureFolders(dev);
+		await this.store.ensureClockFolders(dev);
 
 		const manager = new ClockManager({
 			driver: new AwtrixNGDriver(prefix),
@@ -341,7 +361,7 @@ class AwtrixStudio extends utils.Adapter {
 		});
 		manager.start();
 		manager.setOrder(clock.order, { initial: true });
-		await this.applyItems(clock);
+		await this.applyClock(clock);
 	}
 
 	/**
@@ -526,13 +546,24 @@ class AwtrixStudio extends utils.Adapter {
 	}
 
 	/**
-	 * Read a clock's items from their objects, and bring its manager in line; new items start when
-	 * their `enabled` state says so (on by default).
+	 * Read the items from their objects, and bring every clock in line.
+	 */
+	async applyItems() {
+		this.items = await this.store.load();
+		for (const clock of this.clocks.values()) {
+			await this.applyClock(clock);
+		}
+	}
+
+	/**
+	 * Bring a clock in line with the items it runs: their switches, and its manager. New items start
+	 * when their `enabled` state says so (on by default).
 	 *
 	 * @param {import('./lib/studioApi').ClockRuntime} clock clock
 	 */
-	async applyItems(clock) {
-		clock.items = await this.store.load(clock.dev);
+	async applyClock(clock) {
+		clock.items = this.items.filter(item => runsOn(item, clock.dev));
+		await this.store.syncClock(clock.dev, clock.items);
 		const added = await clock.manager.sync(clock.items);
 		for (const id of added) {
 			const path = itemPath(id);

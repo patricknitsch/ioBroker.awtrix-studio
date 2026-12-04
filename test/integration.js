@@ -60,8 +60,12 @@ tests.integration(path.join(__dirname, '..'), {
 				expect(received).to.deep.include(['awtrix_it/cmd/apps/pushed/hello', '{"text":"Hi"}']);
 				const enabled = await harness.states.getStateAsync('awtrix-studio.0.awtrix_it.apps.hello.enabled');
 				expect(enabled?.val).to.equal(true);
-				const obj = await harness.objects.getObjectAsync('awtrix-studio.0.awtrix_it.apps.hello');
+				// Kept once for all clocks; the clock has its switch.
+				const obj = await harness.objects.getObjectAsync('awtrix-studio.0.items.apps.hello');
 				expect(obj?.native?.awtrixStudio?.kind).to.equal('app');
+				expect(obj?.native?.awtrixStudio?.clocks).to.equal('*');
+				const own = await harness.objects.getObjectAsync('awtrix-studio.0.awtrix_it.apps.hello');
+				expect(own?.native).to.deep.equal({ item: 'app:hello' });
 				clock.end(true);
 			}).timeout(20000);
 
