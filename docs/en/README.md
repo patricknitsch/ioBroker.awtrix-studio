@@ -88,6 +88,7 @@ Helpers available in a template:
 | `time(format)`, `now()` | the current time (`'HH:mm'`, `'DD.MM.YYYY'`…), a `Date`; the app is rendered again every minute |
 | `fixed(n, d)`, `round(n, d)`, `clamp(n, lo, hi)`, `toNumber(x)`, `isNumber(x)` | numbers |
 | `gradient(n, [[value, color], …])`, `hex(color)`, `rgb(color)` | colors |
+| `image(name)` | an image of the library as a data URI, for `icon` (also in `icons`); `null` if there is none |
 
 The template is rendered again whenever a state it read changes, and published only if the result changed. It runs in its own JavaScript context with a time limit of 250 ms, without access to the adapter or Node.js.
 
@@ -102,6 +103,19 @@ return [
 ```
 
 **Convert to template mode** in a simple app opens the template it generates.
+
+### Image library
+
+**Images** (next to Import and Export) keeps GIFs and JPEGs, animated ones too, once for every clock of the instance: at most 48 KB each, by a name of letters, digits, `-` and `_`. A template uses one with `image('name')`:
+
+```js
+return [
+	{ icon: image('xmas_tree'), text: '20' },
+	{ icon: image('sleigh') },
+];
+```
+
+The template stays short (a template may have at most 20 000 characters), and changing an image changes it in every app that uses it: they are rendered again. The image travels inline in the app's MQTT message, so a page with it must still fit in 8187 bytes. The files are in the ioBroker file storage (`awtrix-studio.0/images/`), part of every backup. AI agents manage them with the messages `images/list`, `images/get`, `images/save` and `images/delete` (see `help`).
 
 ### Indicators
 

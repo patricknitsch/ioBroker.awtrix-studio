@@ -104,6 +104,8 @@ const STATE_SEARCH_LIMIT = 200;
 const STATE_VALUE_BATCH = 80;
 // From this width of the tab on, the admin's own state dialog is used; below, the panel's own browser.
 const ADMIN_DIALOG_MIN_WIDTH = 700;
+// Largest image the library takes (lib/imageStore.js MAX_IMAGE).
+const MAX_IMAGE_BYTES = 48 * 1024;
 const ICON_PATHS = {
   menu: "M3 6h18M3 12h18M3 18h18",
   back: "M15 18l-6-6 6-6",
@@ -115,6 +117,7 @@ const ICON_PATHS = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   close: "M6 6l12 12M18 6L6 18",
   upload: "M12 16V5M7 10l5-5 5 5M5 20h14",
+  image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01",
   up: "M6 15l6-6 6 6",
   down: "M6 9l6 6 6-6",
   reorder: "M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3",
@@ -220,6 +223,15 @@ dd { margin: 2px 0 0; font-weight: 500; }
 .app .screen { padding: 8px; justify-content: center; }
 .app.dim .screen { opacity: .45; }
 .name { font-family: var(--ha-font-family-code, "Roboto Mono", monospace); font-weight: 500; }
+.image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.image-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; }
+.image-card .grow { min-width: 120px; display: flex; flex-direction: column; gap: 2px; }
+.image-card code { font-size: 12px; }
+.image-box { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center;
+  background: #000; border-radius: 8px; }
+.image-box img { max-width: 56px; max-height: 56px; min-width: 24px; image-rendering: pixelated; }
+.code-sample { font-family: var(--ha-font-family-code, "Roboto Mono", monospace); font-size: 12px; margin: 0;
+  padding: 8px 10px; border-radius: 8px; background: rgba(127,127,127,.12); white-space: pre-wrap; }
 .clock-list { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-left: 30px; }
 .shared { font-size: 12px; }
 .library-section { display: flex; flex-direction: column; gap: 10px; }
@@ -661,6 +673,7 @@ class AwtrixStudioPanel extends HTMLElement {
           h("button", { class: "btn", onClick: () => this._openOrder() }, icon("reorder"), this.t("reorder")),
           h("button", { class: "btn", onClick: () => this._openImport() }, icon("upload"), this.t("import")),
           h("button", { class: "btn", onClick: () => this._openExport() }, icon("download"), this.t("export")),
+          h("button", { class: "btn", onClick: () => this._openImages() }, icon("image"), this.t("images")),
           h("button", { class: "btn primary", onClick: () => this._openEditor("app", null) }, icon("plus"), this.t("add_app")))),
       this._grid,
       h("h2", {}, this.t("indicators")),
@@ -1033,6 +1046,109 @@ class AwtrixStudioPanel extends HTMLElement {
         h("button", { class: "btn", onClick: copy, disabled: !items.length }, this.t("export_copy")),
         h("button", { class: "btn", onClick: () => this._showOverview() }, this.t("cancel"))),
       feedback, output));
+  }
+
+  // ------------------------------------------------------------- image library
+
+  /** The images templates use with image('name'): one library for every clock of the instance. */
+  async _openImages() {
+    this._openPage("images", this.t("images_title"));
+    const status = h("div", { class: "status", role: "status" });
+    const list = h("div", { class: "image-grid" });
+    const name = h("input", { type: "text", id: "image-name", maxlength: 32, spellcheck: "false", autocomplete: "off",
+      placeholder: this.t("image_name_placeholder") });
+    const nameError = h("div", { class: "error-text", role: "alert" });
+    let data = null;
+    const file = h("input", { type: "file", id: "image-file", accept: "image/gif,image/jpeg,.gif,.jpg,.jpeg",
+      onChange: async (e) => {
+        const chosen = e.target.files && e.target.files[0];
+        data = null;
+        status.textContent = "";
+        if (!chosen) return;
+        if (chosen.size > MAX_IMAGE_BYTES) { status.textContent = this.t("errors.image_too_large"); return; }
+        data = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(chosen);
+        });
+        // Name it after the file, as far as the name allows.
+        if (!name.value) name.value = chosen.name.replace(/\.[^.]*$/, "").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 32);
+      } });
+    const store = h("button", { class: "btn primary", onClick: async () => {
+      nameError.textContent = "";
+      if (!data) { status.textContent = this.t("image_pick_file"); return; }
+      const exists = this._images.some((i) => i.name === name.value.trim());
+      if (exists && !(await this._confirm(this.t("image_replace_confirm", { name: name.value.trim() }), this.t("save")))) return;
+      store.disabled = true;
+      const result = await this._call({ type: "awtrix_studio/images/save", name: name.value.trim(), data });
+      store.disabled = false;
+      if (!result) return;
+      if (result.errors) {
+        const key = Object.values(result.errors)[0];
+        if (result.errors.name) nameError.textContent = this.t(`errors.${key}`);
+        else status.textContent = this.t(`errors.${key}`);
+        return;
+      }
+      status.textContent = this.t("image_saved", { name: result.name });
+      name.value = "";
+      file.value = "";
+      data = null;
+      await load();
+    } }, icon("upload"), this.t("image_add"));
+    const load = async () => {
+      const images = await this._call({ type: "awtrix_studio/images/list" });
+      this._images = Array.isArray(images) ? images : [];
+      clear(list);
+      if (!this._images.length) list.append(h("div", { class: "muted" }, this.t("images_empty")));
+      for (const image of this._images) list.append(await this._imageCard(image, load, status));
+    };
+    this._images = [];
+    this._main.append(
+      h("section", { class: "card pad transfer" },
+        h("h2", {}, this.t("images_title")),
+        h("div", { class: "muted" }, this.t("images_help")),
+        h("pre", { class: "code-sample" }, "return { text: '24', icon: image('xmas_tree') };"),
+        h("div", { class: "field" }, h("label", { for: "image-file" }, this.t("image_file")), file),
+        h("div", { class: "field" }, h("label", { for: "image-name" }, this.t("image_name")), name,
+          h("div", { class: "muted" }, this.t("image_name_help")), nameError),
+        h("div", { class: "row" }, store),
+        status),
+      h("section", { class: "card pad" }, h("h2", {}, this.t("images_list")), list),
+    );
+    await load();
+  }
+
+  /** One image of the library: what it looks like, its size, and how a template uses it. */
+  async _imageCard(image, reload, status) {
+    const full = await this._call({ type: "awtrix_studio/images/get", name: image.name });
+    const usage = `image('${image.name}')`;
+    const details = [
+      image.width && image.height ? `${image.width} × ${image.height}` : image.type.toUpperCase(),
+      image.animated ? this.t("image_animated") : null,
+      `${(image.size / 1024).toFixed(1)} kB`,
+    ].filter(Boolean).join(" · ");
+    const copy = h("button", { class: "btn small", onClick: async () => {
+      try {
+        await navigator.clipboard.writeText(usage);
+        status.textContent = this.t("image_copied", { usage });
+      } catch (_err) {
+        status.textContent = usage;
+      }
+    } }, this.t("image_copy"));
+    const remove = h("button", { class: "btn small danger", onClick: async () => {
+      if (!(await this._confirm(this.t("image_delete_confirm", { name: image.name }), this.t("delete"), true))) return;
+      await this._call({ type: "awtrix_studio/images/delete", name: image.name });
+      status.textContent = this.t("image_deleted", { name: image.name });
+      await reload();
+    } }, this.t("delete"));
+    return h("div", { class: "card image-card" },
+      h("div", { class: "image-box" }, full && full.uri ? h("img", { src: full.uri, alt: image.name }) : null),
+      h("div", { class: "grow" },
+        h("strong", {}, image.name),
+        h("div", { class: "muted" }, details),
+        h("code", {}, usage)),
+      h("div", { class: "row" }, copy, remove));
   }
 
   _openImport() {

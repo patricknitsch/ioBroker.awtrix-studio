@@ -88,6 +88,7 @@ Verfügbare Helfer:
 | `time(format)`, `now()` | aktuelle Zeit (`'HH:mm'`, `'DD.MM.YYYY'` …), ein `Date`; die App wird jede Minute neu berechnet |
 | `fixed(n, d)`, `round(n, d)`, `clamp(n, lo, hi)`, `toNumber(x)`, `isNumber(x)` | Zahlen |
 | `gradient(n, [[wert, farbe], …])`, `hex(farbe)`, `rgb(farbe)` | Farben |
+| `image(name)` | ein Bild der Bibliothek als Data-URI, für `icon` (auch in `icons`); `null`, wenn es keines gibt |
 
 Das Template wird neu berechnet, sobald sich ein gelesener Datenpunkt ändert, und nur gesendet, wenn sich das Ergebnis geändert hat. Es läuft in einem eigenen JavaScript-Kontext mit 250 ms Zeitlimit, ohne Zugriff auf Adapter oder Node.js.
 
@@ -102,6 +103,19 @@ return [
 ```
 
 **In Template-Modus umwandeln** in einer einfachen App öffnet das Template, das sie erzeugt.
+
+### Bildbibliothek
+
+**Bilder** (neben Import und Export) speichert GIFs und JPEGs, auch animierte, einmal für alle Uhren der Instanz: höchstens 48 KB je Bild, unter einem Namen aus Buchstaben, Ziffern, `-` und `_`. Ein Template nutzt ein Bild mit `image('name')`:
+
+```js
+return [
+	{ icon: image('xmas_tree'), text: '20' },
+	{ icon: image('sleigh') },
+];
+```
+
+Das Template bleibt kurz (ein Template darf höchstens 20 000 Zeichen haben), und ein geändertes Bild ändert sich in jeder App, die es nutzt: Sie werden neu berechnet. Das Bild reist eingebettet in der MQTT-Nachricht der App mit; eine Seite damit muss also weiterhin in 8187 Byte passen. Die Dateien liegen im ioBroker-Dateispeicher (`awtrix-studio.0/images/`) und sind in jedem Backup enthalten. KI-Agenten verwalten sie mit den Nachrichten `images/list`, `images/get`, `images/save` und `images/delete` (siehe `help`).
 
 ### Indikatoren
 
