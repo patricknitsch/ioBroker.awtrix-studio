@@ -60,6 +60,8 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 - (patricknitsch) A notification is rendered 500 ms after its trigger, so that states written in the same update (e.g. hass attributes after the state) are read
 - (patricknitsch) Template helper `display()`: the screen of the clock rendering it (`{width, height}`), so one app can suit a 32 x 8 and a 64 x 8 clock; apps are rendered again when a clock reports its size
 
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
+
 ## License
 
 MIT License
