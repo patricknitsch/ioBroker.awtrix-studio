@@ -41,6 +41,14 @@ While the instance runs, the Clocks tab lists every AWTRIX NG clock it sees on M
 
 Open **Awtrix Studio** in the admin's menu. The top shows the clock's real screen, the app on screen, and buttons for the previous and next app. Below: the apps with a live thumbnail and a switch each, the three indicators, and the notifications.
 
+### Shared by all clocks
+
+Apps, indicators and notifications are kept **once for all clocks**. With more than one clock, every editor has a **Clocks** field: on every clock (the default, also clocks added later) or on the clocks ticked. A change applies to every clock it runs on; each of them still has its own on/off switch. On a clock, **From other clocks** lists the items that do not run there yet, with **Use on this clock**. Deleting an item deletes it on every clock.
+
+Names are shared too: two clocks cannot have different apps of the same name.
+
+When updating from 0.0.x, the items kept per clock are moved once: the same item on two clocks becomes one that runs on both; items of the same name that differ keep apart, the second with the clock's id added to its name (the log says which). The switches keep their ids and values.
+
 ### Simple apps
 
 Pick a **state**, a label, an icon and colors; the preview updates while you type.
@@ -99,6 +107,8 @@ return [
 
 Lit in a color while a state has a value (default `true`), or always lit with a color that follows a value. Optional blink or fade.
 
+An indicator has a **name** (by which the clocks share it) and a **position** (1 top right, 2 right, 3 bottom right). Each clock has one indicator per position, so two clocks can light different indicators at the same position. Indicators from 0.0.x are named after their position.
+
 ### Notifications
 
 A notification is shown when its state **takes** a value (it was known before and had another value), with one or two lines (text and/or state), an icon, a duration, scroll repeats, a sound, hold and queue options, and a delay before it may show again. It can be taken off when the state leaves the value. Each one is sent with its own name and dismissed by it.
@@ -108,17 +118,19 @@ A notification is shown when its state **takes** a value (it was known before an
 ```
 awtrix-studio.0
 ├── info.connection                       connected to MQTT
+├── items.apps.<name>, items.indicators.<name>, items.notifications.<name>
+│                                         settings of the apps, indicators and notifications (read only)
 └── <clock>                               device, one per clock (its MQTT prefix)
     ├── info.online / currentApp / ip / firmware
     ├── control.next / previous / republish   buttons
     ├── control.switchApp                 write an app name to show it
     ├── control.notify                    write AWTRIX NG notification JSON (or plain text)
     ├── apps.<name>.enabled               switch of an app
-    ├── indicators.<1|2|3>.enabled        switch of an indicator
+    ├── indicators.<name>.enabled            switch of an indicator
     └── notifications.<name>.enabled / send / dismiss
 ```
 
-The settings of each app, indicator and notification are kept in the `native` of its channel object: they are part of every ioBroker backup and saving one does not restart the adapter.
+A clock has the switches of the items that run on it only. The settings of each app, indicator and notification are kept in the `native` of its channel object below `items` (with the clocks it runs on): they are part of every ioBroker backup and saving one does not restart the adapter.
 
 From a script:
 

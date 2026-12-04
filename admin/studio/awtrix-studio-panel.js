@@ -220,6 +220,11 @@ dd { margin: 2px 0 0; font-weight: 500; }
 .app .screen { padding: 8px; justify-content: center; }
 .app.dim .screen { opacity: .45; }
 .name { font-family: var(--ha-font-family-code, "Roboto Mono", monospace); font-weight: 500; }
+.clock-list { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-left: 30px; }
+.shared { font-size: 12px; }
+.library-section { display: flex; flex-direction: column; gap: 10px; }
+.library-section .card { flex-wrap: wrap; }
+.library-section .card .grow { min-width: 200px; }
 .chip { font-size: 12px; padding: 3px 9px; border-radius: 10px; background: rgba(127,127,127,.15); }
 .chip.simple { background: rgba(46,125,50,.15); }
 .chip.template { background: rgba(94,53,177,.15); }
@@ -661,6 +666,10 @@ class AwtrixStudioPanel extends HTMLElement {
       h("h2", {}, this.t("indicators")),
       this._indicatorRow,
       this._notificationSection,
+      this._librarySection = h("section", { class: "library-section", hidden: true },
+        h("h2", {}, this.t("library")),
+        h("div", { class: "muted" }, this.t("library_help")),
+        this._libraryList = h("div", { class: "notifications" })),
     );
     this._drawMirror();
     if (this._snapshot) this._updateOverview();
@@ -701,7 +710,7 @@ class AwtrixStudioPanel extends HTMLElement {
     }
     this._rotation.textContent = `${apps.filter((a) => a.enabled && a.pages.length).length} / ${apps.length}`;
 
-    const structure = snapshot.items.map((i) => `${i.subentry_id}:${i.kind}:${i.data.mode}`).join("|") + `#${(snapshot.order || []).join("|")}`;
+    const structure = snapshot.items.map((i) => `${i.subentry_id}:${i.kind}:${i.data.mode}:${JSON.stringify(i.clocks)}:${i.data.indicator}`).join("|") + `#${(snapshot.order || []).join("|")}`;
     if (structure !== this._structure) {
       this._structure = structure;
       this._buildCards(apps);
@@ -710,7 +719,30 @@ class AwtrixStudioPanel extends HTMLElement {
     apps.forEach((item) => this._updateCard(item));
     this._updateIndicators();
     this._updateNotifications();
+    this._updateLibrary();
     this._drawMirror();
+  }
+
+  /** The items of the other clocks (and those on no clock), to use on this one too. */
+  _updateLibrary() {
+    const items = this._snapshot?.library || [];
+    this._librarySection.hidden = !items.length;
+    clear(this._libraryList);
+    items.forEach((item) => {
+      const label = this._itemLabel(item);
+      const use = h("button", { class: "btn small primary", onClick: async () => {
+        use.disabled = true;
+        const result = await this._call({ type: "awtrix_studio/assign", subentry_id: item.subentry_id, assigned: true });
+        use.disabled = false;
+        if (result?.errors) this._toast(`${this.t(`errors.${Object.values(result.errors)[0]}`)} ${result.detail || ""}`);
+      } }, this.t("use_here"));
+      this._libraryList.append(h("div", { class: "card notification" },
+        h("div", { class: "grow" },
+          h("div", { class: "row" }, h("strong", {}, label), h("span", { class: "chip" }, this.t(`library_${item.kind}`))),
+          h("div", { class: "muted" }, `${this.t("clocks_field")}: ${this._clocksText(item.clocks)}`)),
+        use,
+        h("button", { class: "btn small", onClick: () => this._openEditor(item.kind, item.subentry_id) }, this.t("edit"))));
+    });
   }
 
   /** The notifications of the clock: small, so they are rebuilt on every update. */
@@ -734,7 +766,8 @@ class AwtrixStudioPanel extends HTMLElement {
       this._notificationList.append(h("div", { class: "card notification" },
         h("div", { class: "grow" }, h("strong", {}, d.notification_name),
           h("div", { class: "muted" }, `${d.trigger_entity_id} → ${d.trigger_state}`),
-          h("div", { class: "muted" }, status)),
+          h("div", { class: "muted" }, status),
+          this._clocksText(item.clocks) ? h("div", { class: "muted shared" }, this._clocksText(item.clocks)) : null),
         toggle,
         h("button", { class: "btn small", onClick: () => this._openEditor("notification", item.subentry_id) }, this.t("edit"))));
     });
@@ -763,6 +796,7 @@ class AwtrixStudioPanel extends HTMLElement {
             h("div", { class: "row" }, h("span", { class: "name" }, name),
               h("span", { class: `chip ${item.data.mode}` }, this.t(item.data.mode))),
             toggle),
+          this._clocksText(item.clocks) ? h("div", { class: "muted shared" }, this._clocksText(item.clocks)) : null,
           h("div", { class: "row between" }, status,
             h("div", { class: "row" }, show,
               h("button", { class: "btn small", onClick: () => this._openEditor("app", item.subentry_id) }, this.t("edit")))));
@@ -812,7 +846,8 @@ class AwtrixStudioPanel extends HTMLElement {
       const toggle = h("button", { class: "switch", role: "switch", "aria-label": this.t("enable", { name: this.t("indicator_n", { n }) }),
         onClick: () => this._call({ type: "awtrix_studio/enable", subentry_id: item.subentry_id, enabled: !this._findItem(item.subentry_id)?.enabled }) }, h("span"));
       this._indicatorRow.append(h("div", { class: "card indicator" }, swatch,
-        h("div", { class: "grow" }, h("strong", {}, this.t("indicator_n", { n })), state),
+        h("div", { class: "grow" }, h("strong", {}, this._indicatorLabel(item.data)), state,
+          this._clocksText(item.clocks) ? h("div", { class: "muted shared" }, this._clocksText(item.clocks)) : null),
         toggle,
         h("button", { class: "btn small", onClick: () => this._openEditor("indicator", item.subentry_id) }, this.t("edit"))));
       this._indicatorCards.set(item.subentry_id, { swatch, state, toggle });
@@ -854,7 +889,29 @@ class AwtrixStudioPanel extends HTMLElement {
   }
 
   _findItem(subentryId) {
-    return (this._snapshot?.items || []).find((i) => i.subentry_id === subentryId);
+    return (this._snapshot?.items || []).find((i) => i.subentry_id === subentryId)
+      || (this._snapshot?.library || []).find((i) => i.subentry_id === subentryId);
+  }
+
+  /**
+   * The clocks of the instance of the clock shown, by their id in the instance (the tab's ids are
+   * "<instance>|<clock>"): items are shared within an instance.
+   */
+  _instanceClocks() {
+    const id = String(this._entryId || "");
+    const instance = id.includes("|") ? id.slice(0, id.lastIndexOf("|") + 1) : "";
+    return this._clocks
+      .filter((c) => (instance ? c.entry_id.startsWith(instance) : !c.entry_id.includes("|")))
+      .map((c) => ({ dev: c.entry_id.slice(instance.length), title: c.title }));
+  }
+
+  /** On which clocks an item runs, in words ("" with one clock: nothing to tell). */
+  _clocksText(clocks) {
+    const all = this._instanceClocks();
+    if (all.length < 2) return "";
+    if (clocks === "*") return this.t("clocks_every");
+    const names = (clocks || []).map((dev) => all.find((c) => c.dev === dev)?.title).filter(Boolean);
+    return names.length ? names.join(", ") : this.t("clocks_none");
   }
 
   _simulatedScreen() {
@@ -897,7 +954,13 @@ class AwtrixStudioPanel extends HTMLElement {
 
   _itemLabel(item) {
     if (item.kind === "notification") return item.data.notification_name;
-    return item.kind === "app" ? item.data.app_name : this.t("indicator_n", { n: item.data.indicator });
+    return item.kind === "app" ? item.data.app_name : this._indicatorLabel(item.data);
+  }
+
+  /** "Indicator 2", or "door (indicator 2)" for an indicator with a name of its own. */
+  _indicatorLabel(d) {
+    const position = this.t("indicator_n", { n: d.indicator });
+    return d.indicator_name && d.indicator_name !== d.indicator ? `${d.indicator_name} (${position})` : position;
   }
 
   _openExport(preselected) {
@@ -1182,9 +1245,11 @@ class AwtrixStudioPanel extends HTMLElement {
     this._backButton.hidden = false;
     this._clockSelect.hidden = true;
     this._form = this._initialForm(kind, item, presetIndicator);
+    // The clocks it runs on: a new item runs on all of them.
+    this._form.clocks = item && item.clocks ? (Array.isArray(item.clocks) ? [...item.clocks] : item.clocks) : "*";
     if (kind === "app") this._title.textContent = item ? `${this.t("edit_app")} ${item.data.app_name}` : this.t("new_app");
     else if (kind === "notification") this._title.textContent = item ? `${this.t("edit_notification")} ${item.data.notification_name}` : this.t("new_notification");
-    else this._title.textContent = item ? this.t("edit_indicator", { n: item.data.indicator }) : this.t("new_indicator");
+    else this._title.textContent = item ? this.t("edit_item", { name: this._indicatorLabel(item.data) }) : this.t("new_indicator");
     this._renderEditor();
     this._baseline = JSON.stringify(this._form);
     this._refreshPreview();
@@ -1243,6 +1308,7 @@ class AwtrixStudioPanel extends HTMLElement {
     const free = ["1", "2", "3"].filter((n) => !used.includes(n));
     return {
       mode: d.mode || "simple",
+      indicator_name: d.indicator_name || d.indicator || "",
       indicator: d.indicator || presetIndicator || free[0] || "1",
       entity_id: d.entity_id || "",
       active_state: d.active_state || "on",
@@ -1430,10 +1496,10 @@ class AwtrixStudioPanel extends HTMLElement {
         display: this._displayPayload() };
     }
     if (f.mode === "simple") {
-      return { mode: "simple", indicator: f.indicator, entity_id: f.entity_id, active_state: f.active_state, color: f.color,
+      return { mode: "simple", indicator_name: f.indicator_name, indicator: f.indicator, entity_id: f.entity_id, active_state: f.active_state, color: f.color,
         effect: f.effect, effect_interval: numberOrEmpty(f.effect_interval), ...this._gradientPayload() };
     }
-    return { mode: "template", indicator: f.indicator, template: f.template };
+    return { mode: "template", indicator_name: f.indicator_name, indicator: f.indicator, template: f.template };
   }
 
   _starterTemplate(kind) {
@@ -1660,6 +1726,41 @@ class AwtrixStudioPanel extends HTMLElement {
           this._generatedBox)));
     this._renderFields();
     this._drawPreview();
+  }
+
+  /** The clocks the item runs on: all of them (also later ones), or the ones ticked. */
+  _clocksField() {
+    const f = this._form;
+    const error = h("div", { class: "error-text", role: "alert" });
+    this._errors.clocks = error;
+    const clocks = this._instanceClocks();
+    const boxes = clocks.map((clock) => {
+      const input = h("input", { type: "checkbox",
+        onChange: () => {
+          f.clocks = boxes.filter((b) => b.input.checked).map((b) => b.dev);
+        } });
+      return { dev: clock.dev, input, label: h("label", { class: "check" }, input, h("span", {}, clock.title)) };
+    });
+    const all = h("input", { type: "checkbox", id: "f-clocks",
+      onChange: () => {
+        // Leaving "all clocks": every clock stays ticked, to untick the ones it should not run on.
+        f.clocks = all.checked ? "*" : clocks.map((c) => c.dev);
+        sync();
+      } });
+    const sync = () => {
+      all.checked = f.clocks === "*";
+      boxes.forEach((b) => {
+        b.input.checked = f.clocks === "*" || f.clocks.includes(b.dev);
+        b.input.disabled = f.clocks === "*";
+      });
+    };
+    sync();
+    return h("fieldset", { class: "wide" },
+      h("legend", {}, this.t("clocks_field")),
+      h("label", { class: "check" }, all, h("span", {}, this.t("clocks_all"))),
+      h("div", { class: "clock-list" }, ...boxes.map((b) => b.label)),
+      h("div", { class: "muted" }, this.t("clocks_help")),
+      error);
   }
 
   _field(key, label, control, help, wide) {
@@ -2392,13 +2493,20 @@ class AwtrixStudioPanel extends HTMLElement {
 
     if (kind === "notification") box.append(...this._notificationTriggerFields());
     if (kind === "app" && !item) box.append(this._field("app_name", this.t("app_name"), this._input("app_name", "text", { maxlength: 32, spellcheck: "false" }), this.t("app_name_help"), true));
-    if (kind === "indicator" && !item) {
-      const used = this._items("indicator").map((i) => i.data.indicator);
+    if (kind === "indicator") {
+      if (!item) {
+        box.append(this._field("indicator_name", this.t("indicator_name"),
+          this._input("indicator_name", "text", { maxlength: 32, spellcheck: "false", placeholder: this.t("indicator_name_placeholder") }),
+          this.t("indicator_name_help"), true));
+      }
+      // Positions another indicator of this clock lights are not offered.
+      const used = this._items("indicator").filter((i) => i.subentry_id !== item?.subentry_id).map((i) => i.data.indicator);
       const select = h("select", { id: "f-indicator", onChange: (e) => { f.indicator = e.target.value; this._schedulePreview(); } },
         ...["1", "2", "3"].filter((n) => !used.includes(n) || n === f.indicator).map((n) => h("option", { value: n }, this.t(`indicator_${n}`))));
       select.value = f.indicator;
-      box.append(this._field("indicator", this.t("indicator"), select, null, true));
+      box.append(this._field("indicator", this.t("indicator_position"), select, this.t("indicator_position_help"), true));
     }
+    if (this._instanceClocks().length > 1) box.append(this._clocksField());
 
     if (f.mode === "template") {
       const textarea = h("textarea", { id: "f-template", spellcheck: "false", rows: 16,
@@ -2996,7 +3104,7 @@ class AwtrixStudioPanel extends HTMLElement {
     let shown = false;
     entries.forEach(({ segment, field, key }) => {
       const target = segment === null || segment === f.segment ? this._errors[field] : null;
-      const text = this.t(`errors.${key}`) + (detail && (key === "invalid_template" || key === "invalid_pages" || key === "payload_too_large") ? ` ${detail}` : "");
+      const text = this.t(`errors.${key}`) + (detail && (key === "invalid_template" || key === "invalid_pages" || key === "payload_too_large" || key === "indicator_in_use") ? ` ${detail}` : "");
       if (target) {
         target.textContent = text;
         shown = true;
@@ -3014,6 +3122,7 @@ class AwtrixStudioPanel extends HTMLElement {
     const message = kind === "notification" ? { type: "awtrix_studio/notification/save", data: this._payload() }
       : { type: "awtrix_studio/save", kind, data: this._payload() };
     if (subentryId) message.subentry_id = subentryId;
+    message.clocks = this._form.clocks;
     const result = await this._call(message);
     if (!result) return;
     if (result.errors) { this._showErrors(result.errors, result.detail); return; }
@@ -3024,7 +3133,8 @@ class AwtrixStudioPanel extends HTMLElement {
   async _delete() {
     const { item, kind } = this._view;
     const name = this._itemLabel(item);
-    if (!(await this._confirm(this.t("delete_confirm", { name }), this.t("delete"), true))) return;
+    const text = this._instanceClocks().length > 1 ? this.t("delete_confirm_shared", { name }) : this.t("delete_confirm", { name });
+    if (!(await this._confirm(text, this.t("delete"), true))) return;
     const result = await this._call({ type: "awtrix_studio/delete", subentry_id: item.subentry_id });
     if (result !== null) {
       this._showOverview();

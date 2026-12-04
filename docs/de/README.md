@@ -41,6 +41,14 @@ Solange die Instanz läuft, listet der Reiter Uhren jede AWTRIX-NG-Uhr, die sie 
 
 **Awtrix Studio** im Menü des Admins öffnen. Oben: das echte Display der Uhr, die angezeigte App und Knöpfe für vorherige und nächste App. Darunter: die Apps mit Live-Vorschau und Schalter, die drei Indikatoren und die Benachrichtigungen.
 
+### Für alle Uhren gemeinsam
+
+Apps, Indikatoren und Benachrichtigungen werden **einmal für alle Uhren** gespeichert. Bei mehr als einer Uhr hat jeder Editor ein Feld **Uhren**: auf allen Uhren (Standard, auch später hinzugefügte) oder auf den angehakten. Eine Änderung gilt auf jeder Uhr, auf der der Eintrag läuft; jede hat trotzdem ihren eigenen Ein/Aus-Schalter. Auf einer Uhr listet **Von anderen Uhren** die Einträge, die dort noch nicht laufen, mit **Auf dieser Uhr nutzen**. Löschen entfernt einen Eintrag von allen Uhren.
+
+Auch die Namen sind gemeinsam: Zwei Uhren können keine verschiedenen Apps gleichen Namens haben.
+
+Beim Update von 0.0.x werden die pro Uhr gespeicherten Einträge einmalig umgezogen: Derselbe Eintrag auf zwei Uhren wird einer, der auf beiden läuft; gleichnamige Einträge mit unterschiedlichem Inhalt bleiben getrennt, der zweite bekommt die ID der Uhr an den Namen gehängt (steht im Log). Die Schalter behalten ihre IDs und Werte.
+
 ### Einfache Apps
 
 **Datenpunkt**, Beschriftung, Icon und Farben wählen; die Vorschau folgt jeder Eingabe.
@@ -99,6 +107,8 @@ return [
 
 Leuchten in einer Farbe, solange ein Datenpunkt einen Wert hat (Standard `true`), oder immer, mit einer Farbe nach Wert. Optional blinkend oder pulsierend.
 
+Ein Indikator hat einen **Namen** (unter dem die Uhren ihn teilen) und eine **Position** (1 oben rechts, 2 rechts, 3 unten rechts). Jede Uhr hat pro Position einen Indikator; zwei Uhren können also auf derselben Position verschiedene Indikatoren zeigen. Indikatoren aus 0.0.x heißen wie ihre Position.
+
 ### Benachrichtigungen
 
 Eine Benachrichtigung erscheint, wenn ihr Datenpunkt einen Wert **annimmt** (er war vorher bekannt und hatte einen anderen Wert) – mit ein oder zwei Zeilen (Text und/oder Datenpunkt), Icon, Dauer, Scroll-Wiederholungen, Ton, Halten, Einreihen und einer Sperrzeit. Sie kann wieder weggenommen werden, wenn der Datenpunkt den Wert verlässt. Jede wird mit eigenem Namen gesendet und über ihn weggenommen.
@@ -108,17 +118,19 @@ Eine Benachrichtigung erscheint, wenn ihr Datenpunkt einen Wert **annimmt** (er 
 ```
 awtrix-studio.0
 ├── info.connection                       mit MQTT verbunden
+├── items.apps.<name>, items.indicators.<name>, items.notifications.<name>
+│                                         Einstellungen der Apps, Indikatoren, Benachrichtigungen (nur lesen)
 └── <uhr>                                 Gerät, eines pro Uhr (ihr MQTT-Präfix)
     ├── info.online / currentApp / ip / firmware
     ├── control.next / previous / republish   Knöpfe
     ├── control.switchApp                 App-Namen schreiben, um sie anzuzeigen
     ├── control.notify                    AWTRIX-NG-Benachrichtigung als JSON (oder Text) schreiben
     ├── apps.<name>.enabled               Schalter einer App
-    ├── indicators.<1|2|3>.enabled        Schalter eines Indikators
+    ├── indicators.<name>.enabled            Schalter eines Indikators
     └── notifications.<name>.enabled / send / dismiss
 ```
 
-Die Einstellungen jeder App, jedes Indikators und jeder Benachrichtigung liegen im `native` ihres Kanal-Objekts: Sie sind in jedem ioBroker-Backup enthalten, und Speichern startet den Adapter nicht neu.
+Eine Uhr hat nur die Schalter der Einträge, die auf ihr laufen. Die Einstellungen jeder App, jedes Indikators und jeder Benachrichtigung liegen im `native` ihres Kanal-Objekts unter `items` (mit den Uhren, auf denen sie laufen): Sie sind in jedem ioBroker-Backup enthalten, und Speichern startet den Adapter nicht neu.
 
 Aus einem Skript:
 

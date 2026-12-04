@@ -54,6 +54,8 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 - (patricknitsch) The studio tab follows the admin's theme (light, dark, blue, colored…), also when it is changed
 - (patricknitsch) Tests on Node.js 22, 24 and 26
 - (patricknitsch) Every state field of the studio tab has a button to pick an existing state: the admin's own selection dialog on laptops and desktops, a full-screen browser made for touch on phones
+- (patricknitsch) Apps, indicators and notifications are kept once for all clocks: each runs on every clock or on the clocks chosen, with a switch per clock; items kept per clock are moved once at start
+- (patricknitsch) Indicators have a name; two clocks can light different indicators at the same position
 
 ## License
 

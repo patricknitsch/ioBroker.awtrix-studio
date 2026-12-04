@@ -42,4 +42,57 @@ const timers = { setTimeout, clearTimeout, setInterval, clearInterval };
  */
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-module.exports = { fakeStates, log, timers, sleep };
+/**
+ * An adapter with objects and states in memory, enough for the item store.
+ *
+ * @param {string} [namespace] namespace
+ */
+function fakeAdapter(namespace = 'awtrix-studio.0') {
+	/** @type {Map<string, any>} */
+	const objects = new Map();
+	/** @type {Map<string, any>} */
+	const states = new Map();
+	const full = id => (id.startsWith(`${namespace}.`) ? id : `${namespace}.${id}`);
+	const copy = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+	const adapter = {
+		namespace,
+		objects,
+		states,
+		async getObjectAsync(id) {
+			return copy(objects.get(full(id))) || null;
+		},
+		async setObjectAsync(id, obj) {
+			objects.set(full(id), { ...copy(obj), _id: full(id) });
+		},
+		async setObjectNotExistsAsync(id, obj) {
+			if (!objects.has(full(id))) {
+				await adapter.setObjectAsync(id, obj);
+			}
+		},
+		async delObjectAsync(id, options) {
+			const base = full(id);
+			for (const key of [...objects.keys()]) {
+				if (key === base || (options && options.recursive && key.startsWith(`${base}.`))) {
+					objects.delete(key);
+					states.delete(key);
+				}
+			}
+		},
+		async getObjectViewAsync(_design, type, { startkey, endkey }) {
+			const rows = [...objects.entries()]
+				.filter(([id, obj]) => obj.type === type && id >= startkey && id <= endkey)
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([id, obj]) => ({ id, value: copy(obj) }));
+			return { rows };
+		},
+		async getStateAsync(id) {
+			return copy(states.get(full(id))) || null;
+		},
+		async setStateAsync(id, val, ack) {
+			states.set(full(id), { val, ack });
+		},
+	};
+	return adapter;
+}
+
+module.exports = { fakeStates, fakeAdapter, log, timers, sleep };
