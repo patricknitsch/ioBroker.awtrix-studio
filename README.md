@@ -47,6 +47,12 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 ### **WORK IN PROGRESS**
 
 - (patricknitsch) Initial release: port of Awtrix Studio for Home Assistant to ioBroker, for AWTRIX NG over MQTT (client or own broker), with the studio tab, simple and JavaScript template apps, indicators, notifications, LaMetric icons, app order, export and import
+- (patricknitsch) Logins for MQTT and the clocks' web page can come from the ioBroker credentials (System settings → Credentials)
+- (patricknitsch) Message `help` for AI agents (MCP server, pi-agent), declared in `common.supportedMessages.help`
+- (patricknitsch) Info log when the broker connects, clocks connect, come online or go offline, and for clocks seen on MQTT that are not set up
+- (patricknitsch) Guide to the MQTT prefix in the settings, with the list of clocks seen on MQTT
+- (patricknitsch) The studio tab follows the admin's theme (light, dark, blue, colored…), also when it is changed
+- (patricknitsch) Tests on Node.js 22, 24 and 26
 
 ## License
 

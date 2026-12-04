@@ -12,6 +12,8 @@
 
 const utils = require('@iobroker/adapter-core');
 const { ClockManager } = require('./lib/clockManager');
+const { resolveLogin } = require('./lib/credentials');
+const { COMMANDS, HELP } = require('./lib/help');
 const C = require('./lib/constants');
 const { AwtrixNGDriver } = require('./lib/driver');
 const { IconStore } = require('./lib/icons');
@@ -50,7 +52,15 @@ class AwtrixStudio extends utils.Adapter {
 		this.api = null;
 		this.store = new ItemStore(this);
 		this.infoTimers = new Map();
+		/** @type {Map<string, {prefix: string, ip: string, version: string, seen: number}>} */
+		this.seen = new Map();
+		/** @type {Set<string>} */
+		this.configuredPrefixes = new Set();
 		this.unloading = false;
+		/** @type {(() => Promise<void>)[]} */
+		this.credentialUnsubscribers = [];
+		/** @type {import('./lib/credentials').Login} */
+		this.httpLogin = { username: '', password: '', credentialId: null };
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
 		this.on('message', this.onMessage.bind(this));
@@ -89,6 +99,10 @@ class AwtrixStudio extends utils.Adapter {
 		});
 		await this.icons.load();
 
+		// Logins: typed in the settings, or picked from ioBroker's credential storage.
+		const mqttLogin = await this.login('mqtt', 'MQTT login');
+		this.httpLogin = await this.login('http', "clocks' web page");
+
 		const mode = config.mqttMode === 'server' ? 'server' : 'client';
 		const port = Number(config.port) || 1883;
 		if (mode === 'client' && !config.host) {
@@ -104,8 +118,8 @@ class AwtrixStudio extends utils.Adapter {
 				port,
 				ip: String(config.ip || '').trim(),
 				ssl: Boolean(config.ssl),
-				username: String(config.username || ''),
-				password: String(config.password || ''),
+				username: mqttLogin.username,
+				password: mqttLogin.password,
 				clientId: `iobroker_${this.namespace.replace('.', '_')}_${Math.random().toString(16).slice(2, 8)}`,
 			},
 			this.log,
@@ -116,6 +130,11 @@ class AwtrixStudio extends utils.Adapter {
 		this.transport.on('disconnect', () =>
 			this.setStateChangedAsync('info.connection', false, true).catch(() => undefined),
 		);
+
+		// Clocks seen on MQTT, configured or not: for the settings, and a hint in the log.
+		for (const filter of ['+/state/device', '+/+/state/device']) {
+			this.transport.subscribe(filter, (topic, payload) => this.onDeviceSeen(topic, payload));
+		}
 
 		this.api = new StudioApi({
 			clocks: this.clocks,
@@ -146,6 +165,7 @@ class AwtrixStudio extends utils.Adapter {
 				continue;
 			}
 			seen.add(dev);
+			this.configuredPrefixes.add(prefix);
 			await this.setupClock(dev, prefix, String(entry.name || prefix).trim() || prefix);
 		}
 		if (!this.clocks.size) {
@@ -161,6 +181,117 @@ class AwtrixStudio extends utils.Adapter {
 		} catch (err) {
 			this.log.error(`Cannot start MQTT: ${err instanceof Error ? err.message : String(err)}`);
 		}
+	}
+
+	/**
+	 * A login of the settings, typed or from the credential storage. A credential is followed: when
+	 * it changes, the adapter restarts with it.
+	 *
+	 * @param {'mqtt'|'http'} key which login
+	 * @param {string} what what it is for, for the log
+	 * @returns {Promise<import('./lib/credentials').Login>} the login
+	 */
+	async login(key, what) {
+		const config = /** @type {Record<string, any>} */ (this.config);
+		const login = await resolveLogin({
+			adapter: this,
+			api: utils.Credentials,
+			source: config[`${key}LoginSource`],
+			credential: config[`${key}Credential`],
+			username: key === 'mqtt' ? config.username : config.httpUsername,
+			password: key === 'mqtt' ? config.password : config.httpPassword,
+			what,
+		});
+		if (login.credentialId && utils.Credentials && typeof utils.Credentials.subscribeCredentials === 'function') {
+			try {
+				const unsubscribe = await utils.Credentials.subscribeCredentials(this, login.credentialId, () => {
+					if (!this.unloading) {
+						this.log.info(`The credential ${login.credentialId} changed: restarting with it`);
+						this.restart();
+					}
+				});
+				this.credentialUnsubscribers.push(unsubscribe);
+			} catch (err) {
+				this.log.debug(
+					`Cannot follow ${login.credentialId}: ${err instanceof Error ? err.message : String(err)}`,
+				);
+			}
+		}
+		if (login.credentialId) {
+			this.log.info(`Using the credential ${login.credentialId} for the ${what}`);
+		}
+		return login;
+	}
+
+	/**
+	 * A clock published its device state: remember it, and say once when it is not in the settings.
+	 *
+	 * @param {string} topic `<prefix>/state/device`
+	 * @param {string} payload device state
+	 */
+	onDeviceSeen(topic, payload) {
+		const prefix = topic.slice(0, -'/state/device'.length);
+		let data;
+		try {
+			data = JSON.parse(payload);
+		} catch {
+			return;
+		}
+		// Only what looks like AWTRIX NG: it reports its version and its uptime.
+		if (!data || typeof data !== 'object' || typeof data.version !== 'string' || !('uptimeSeconds' in data)) {
+			return;
+		}
+		const first = !this.seen.has(prefix);
+		this.seen.set(prefix, {
+			prefix,
+			ip: typeof data.ipAddress === 'string' ? data.ipAddress.slice(0, 40) : '',
+			version: data.version.slice(0, 20),
+			seen: Date.now(),
+		});
+		if (first && !this.configuredPrefixes.has(prefix)) {
+			this.log.info(
+				`Found an AWTRIX NG clock with the MQTT prefix "${prefix}"${data.ipAddress ? ` at ${data.ipAddress}` : ''}: add it in the instance settings (Clocks) to use it`,
+			);
+		}
+	}
+
+	/** @returns {{prefix: string, ip: string, version: string, configured: boolean}[]} clocks seen on MQTT */
+	discovered() {
+		return [...this.seen.values()]
+			.sort((a, b) => a.prefix.localeCompare(b.prefix))
+			.map(({ prefix, ip, version }) => ({
+				prefix,
+				ip,
+				version,
+				configured: this.configuredPrefixes.has(prefix),
+			}));
+	}
+
+	/**
+	 * The clocks seen on MQTT, as the settings show them.
+	 *
+	 * @param {{prefix: string, ip: string, version: string, configured: boolean}[]} clocks clocks
+	 * @returns {Promise<string>} text
+	 */
+	async discoveredText(clocks) {
+		const language = (await this.getForeignObjectAsync('system.config'))?.common?.language;
+		const de = language === 'de';
+		if (!this.transport || !this.transport.connected) {
+			return de
+				? 'Keine MQTT-Verbindung: Einstellungen speichern und die Instanz starten, dann erscheinen hier die gefundenen Uhren.'
+				: 'Not connected to MQTT: save the settings and start the instance, then the clocks found appear here.';
+		}
+		if (!clocks.length) {
+			return de
+				? 'Noch keine AWTRIX-NG-Uhr gesehen. Ist MQTT auf der Uhr eingeschaltet und zeigt es auf denselben Broker?'
+				: 'No AWTRIX NG clock seen yet. Is MQTT on in the clock, pointing to the same broker?';
+		}
+		const lines = clocks.map(c => {
+			const where = [c.ip, c.version && `NG ${c.version}`].filter(Boolean).join(', ');
+			const state = c.configured ? (de ? 'eingerichtet' : 'set up') : de ? 'neu' : 'new';
+			return `${c.prefix}${where ? ` (${where})` : ''}: ${state}`;
+		});
+		return `${de ? 'Gefundene Uhren' : 'Clocks found'}: ${lines.join(' · ')}`;
 	}
 
 	/**
@@ -186,8 +317,9 @@ class AwtrixStudio extends utils.Adapter {
 			cache: /** @type {StateCache} */ (this.cache),
 			timers: this.timers,
 			log: this.log,
+			name: title,
 		});
-		manager.files.setCredentials(this.config.httpUsername, this.config.httpPassword);
+		manager.files.setCredentials(this.httpLogin.username, this.httpLogin.password);
 		const clock = {
 			dev,
 			title,
@@ -500,6 +632,10 @@ class AwtrixStudio extends utils.Adapter {
 	async onUnload(callback) {
 		this.unloading = true;
 		try {
+			for (const unsubscribe of this.credentialUnsubscribers) {
+				await unsubscribe().catch(() => undefined);
+			}
+			this.credentialUnsubscribers = [];
 			this.api?.releaseWaiters();
 			for (const timer of this.infoTimers.values()) {
 				this.clearTimeout(timer);
@@ -641,7 +777,13 @@ class AwtrixStudio extends utils.Adapter {
 			return;
 		}
 		let answer;
-		if (obj.command === 'notify') {
+		if (obj.command === 'help') {
+			answer = { help: HELP, commands: COMMANDS };
+		} else if (obj.command === 'discover') {
+			const clocks = this.discovered();
+			// `text` is what the settings show (a textSendTo).
+			answer = { result: clocks, text: await this.discoveredText(clocks) };
+		} else if (obj.command === 'notify') {
 			const { clock: prefix, ...payload } = obj.message || {};
 			const clock =
 				typeof prefix === 'string'
