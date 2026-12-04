@@ -102,6 +102,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 // The state browser: how many search hits it lists, and how many values it reads at once.
 const STATE_SEARCH_LIMIT = 200;
 const STATE_VALUE_BATCH = 80;
+// From this width of the tab on, the admin's own state dialog is used; below, the panel's own browser.
+const ADMIN_DIALOG_MIN_WIDTH = 700;
 const ICON_PATHS = {
   menu: "M3 6h18M3 12h18M3 18h18",
   back: "M15 18l-6-6 6-6",
@@ -117,6 +119,9 @@ const ICON_PATHS = {
   down: "M6 9l6 6 6-6",
   reorder: "M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3",
   tree: "M4 4h6v5H4zM14 15h6v5h-6zM7 9v8.5h7",
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  folderOpen: "M3 17V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v1M3 17a2 2 0 0 0 2 2h12l4-9H7z",
+  file: "M7 3h7l5 5v13H7zM14 3v5h5",
 };
 function icon(name) {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -127,6 +132,12 @@ function icon(name) {
   path.setAttribute("d", ICON_PATHS[name]);
   svg.append(path);
   return svg;
+}
+
+/** Add a class to an element (an SVG icon has no className to set). */
+function classed(el, name) {
+  el.classList.add(name);
+  return el;
 }
 
 function clear(el) {
@@ -274,9 +285,19 @@ pre { margin: 0; padding: 12px; border-radius: 8px; font-family: var(--ha-font-f
   background: none; color: inherit; cursor: pointer; min-width: 0; }
 .tree-row:hover, .tree-row:focus-visible { background: rgba(127,127,127,.16); outline: none; }
 .tree-row.selected { background: color-mix(in srgb, var(--primary-color, #0277bd) 22%, transparent); }
-.tree-row .icon { width: 16px; height: 16px; flex: none; transition: transform .15s; }
-.tree-row.open > .icon { transform: rotate(90deg); }
-.tree-row .tree-spacer { width: 16px; flex: none; }
+.tree-row { min-height: 40px; }
+.tree-row .icon { width: 20px; height: 20px; flex: none; }
+.tree-row .icon.folder { color: var(--primary-color, #0277bd); opacity: .75; }
+.tree-row .icon.state { opacity: .7; }
+/* Phones and narrow windows: the state browser fills the screen, rows are big enough for a finger. */
+@media (max-width: 700px) {
+  .picker-backdrop.states { padding: 0; }
+  .picker.states { width: 100%; height: 100%; max-height: 100%; border-radius: 0; padding: 12px; gap: 10px; }
+  .picker.states .picker-help { display: none; }
+  .state-tree ul { padding-left: 12px; }
+  .tree-row { min-height: 48px; padding: 6px; }
+  .tree-value { max-width: 34%; }
+}
 .tree-label { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .tree-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree-key { font-size: 14px; }
@@ -1850,11 +1871,31 @@ class AwtrixStudioPanel extends HTMLElement {
       }
     });
     const browse = h("button", { class: "icon-btn", type: "button", "aria-label": this.t("state_browse"), title: this.t("state_browse"),
-      onClick: () => this._openStatePicker(input.value.trim(), pick) }, icon("tree"));
+      onClick: () => this._browseStates(input.value.trim(), pick) }, icon("tree"));
     return h("div", { class: "entity-row" }, h("div", { class: "entity-picker" }, input, list), browse);
   }
 
   // ------------------------------------------------------------- state browser
+
+  /**
+   * Pick a state in the admin's own selection dialog, as in the other adapters; on a phone, or when
+   * it cannot be loaded (an old admin, no connection), in the panel's own browser.
+   */
+  async _browseStates(current, onPick) {
+    // The admin's dialog needs room: on a phone its columns of name and value are gone.
+    const wide = window.matchMedia(`(min-width: ${ADMIN_DIALOG_MIN_WIDTH}px)`).matches;
+    if (wide && typeof this._hass.selectState === "function" && !this._ownStateBrowser) {
+      try {
+        const id = await this._hass.selectState(current);
+        if (id) onPick(id);
+        return;
+      } catch (err) {
+        console.warn("Awtrix Studio: the admin's state selection cannot be loaded, using our own", err);
+        this._ownStateBrowser = true;
+      }
+    }
+    this._openStatePicker(current, onPick);
+  }
 
   /** The states as a tree of their id parts: { children: Map<part, node>, item?, count }. */
   _stateTree() {
@@ -1933,7 +1974,7 @@ class AwtrixStudioPanel extends HTMLElement {
       valueCells.set(item.id, value);
       const row = h("button", { class: `tree-row${item.id === current ? " selected" : ""}`, type: "button", role: "treeitem", "data-id": item.id,
         onClick: () => choose(item.id) },
-        h("span", { class: "tree-spacer" }),
+        classed(icon("file"), "state"),
         h("span", { class: "tree-label" }, h("span", { class: "tree-key" }, label),
           item.name ? h("span", { class: "muted tree-name" }, item.name) : null),
         value);
@@ -1955,10 +1996,11 @@ class AwtrixStudioPanel extends HTMLElement {
               if (nowOpen) open.add(child.path); else open.delete(child.path);
               row.classList.toggle("open", nowOpen);
               row.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+              row.firstChild.replaceWith(classed(icon(nowOpen ? "folderOpen" : "folder"), "folder"));
               if (nowOpen) sub.replaceChildren(branch(child)); else clear(sub);
               readValues();
             } },
-            icon("next"),
+            classed(icon(isOpen ? "folderOpen" : "folder"), "folder"),
             h("span", { class: "tree-label" }, h("span", { class: "tree-key" }, key)),
             h("span", { class: "muted tree-count" }, String(child.count)));
           if (isOpen) sub.append(branch(child));
@@ -2000,12 +2042,12 @@ class AwtrixStudioPanel extends HTMLElement {
       if (e.key === "ArrowUp" && at === 0) search.focus();
       else rows[Math.min(rows.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)))].focus();
     });
-    const dialog = h("div", { class: "picker", role: "dialog", "aria-modal": "true", "aria-label": this.t("state_browse") },
+    const dialog = h("div", { class: "picker states", role: "dialog", "aria-modal": "true", "aria-label": this.t("state_browse") },
       h("div", { class: "row between" }, h("h2", {}, this.t("state_browse")),
         h("button", { class: "icon-btn", type: "button", "aria-label": this.t("cancel"), onClick: () => this._closeStatePicker() }, icon("close"))),
-      h("div", { class: "muted" }, this.t("state_browse_help")),
+      h("div", { class: "muted picker-help" }, this.t("state_browse_help")),
       search, status, tree);
-    this._statePicker = h("div", { class: "picker-backdrop", onClick: (e) => { if (e.target === this._statePicker) this._closeStatePicker(); } }, dialog);
+    this._statePicker = h("div", { class: "picker-backdrop states", onClick: (e) => { if (e.target === this._statePicker) this._closeStatePicker(); } }, dialog);
     this._statePicker.addEventListener("keydown", (e) => { if (e.key === "Escape") this._closeStatePicker(); });
     this._statePickerTimer = () => clearTimeout(readTimer);
     this.shadowRoot.append(this._statePicker);

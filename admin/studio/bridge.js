@@ -51,6 +51,19 @@ export class Bridge {
     this.connection = { subscribeMessage: (callback, message) => this._subscribe(callback, message) };
   }
 
+  /**
+   * The admin's own state selection dialog (DialogSelectID of @iobroker/gui-components), loaded
+   * on first use. Resolves with the id picked, or null when cancelled; rejects when it cannot load.
+   */
+  async selectState(selected) {
+    const { openSelectId } = await import("./select-id/select-id.js");
+    return openSelectId({
+      selected: selected || "",
+      themeName: document.documentElement.dataset.themeName || "light",
+      language: this.language,
+    });
+  }
+
   /** The current values of some states, for the state browser: { [id]: {val, ack, ts} }. */
   async readValues(ids) {
     const out = {};

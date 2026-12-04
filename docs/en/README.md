@@ -45,7 +45,7 @@ Open **Awtrix Studio** in the admin's menu. The top shows the clock's real scree
 
 Pick a **state**, a label, an icon and colors; the preview updates while you type.
 
-Every state field (app, line, icon, progress bar, indicator, notification) has a button that opens the **state browser**: the existing states as a tree of their ids, like the object list of the admin, with a search by id or name and the current value of each state. A click takes the state.
+Every state field (app, line, icon, progress bar, indicator, notification) has a button to **pick an existing state**. On a laptop or desktop it opens the admin's own selection dialog, the one other adapters use. On a phone (tab narrower than 700 px) it opens a full-screen list made for touch: the states as a tree of their ids with their names and current values, and a search by id or name. A tap takes the state.
 
 | Setting | What it does |
 |---|---|

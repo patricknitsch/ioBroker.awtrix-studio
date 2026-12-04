@@ -22,6 +22,7 @@ Guidelines for working on **ioBroker.awtrix-studio**, an ioBroker adapter for cl
 | `lib/help.js` | Answer of the message `help` for AI agents (MCP, pi-agent); `lib/help.test.js` checks it lists every command |
 | `lib/credentials.js` | Logins typed in the settings or picked from the ioBroker credential storage |
 | `admin/tab.html`, `admin/studio/` | Studio tab: the HA panel (plain web component) and `bridge.js`, which offers the `hass` API on top of the admin socket |
+| `src-tab/` | Source of `admin/studio/select-id/select-id.js`: the admin's `DialogSelectID` (React, `@iobroker/gui-components`) for the tab, loaded on demand. Rebuild with `npm run build:tab` and commit the result |
 | `admin/jsonConfig.json`, `admin/i18n/*.json` | Instance settings and translations |
 | `docs/en/README.md`, `docs/de/README.md` | User documentation |
 

@@ -45,7 +45,7 @@ Solange die Instanz läuft, listet der Reiter Uhren jede AWTRIX-NG-Uhr, die sie 
 
 **Datenpunkt**, Beschriftung, Icon und Farben wählen; die Vorschau folgt jeder Eingabe.
 
-Jedes Datenpunkt-Feld (App, Zeile, Icon, Fortschrittsbalken, Indikator, Benachrichtigung) hat einen Knopf, der die **Datenpunkt-Auswahl** öffnet: die vorhandenen Datenpunkte als Baum ihrer IDs wie in der Objektliste des Admins, mit Suche nach ID oder Name und dem aktuellen Wert jedes Datenpunkts. Ein Klick übernimmt den Datenpunkt.
+Jedes Datenpunkt-Feld (App, Zeile, Icon, Fortschrittsbalken, Indikator, Benachrichtigung) hat einen Knopf zur **Auswahl eines vorhandenen Datenpunkts**. Am Laptop oder PC öffnet er den Auswahldialog des Admins, wie in anderen Adaptern. Auf dem Handy (Tab schmaler als 700 px) öffnet er eine bildschirmfüllende Liste für die Bedienung mit dem Finger: die Datenpunkte als Baum ihrer IDs mit Namen und aktuellem Wert, dazu eine Suche nach ID oder Name. Ein Tipp übernimmt den Datenpunkt.
 
 | Einstellung | Wirkung |
 |---|---|
