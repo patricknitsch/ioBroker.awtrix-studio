@@ -21,7 +21,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git@github.com:patricknitsch/ioBroker.awtrix-studio.git"
+    "url": "git+https://github.com/patricknitsch/ioBroker.awtrix-studio.git"
   },
   "engines": {
     "node": ">= 22"
