@@ -57,6 +57,7 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 - (patricknitsch) Apps, indicators and notifications are kept once for all clocks: each runs on every clock or on the clocks chosen, with a switch per clock; items kept per clock are moved once at start
 - (patricknitsch) Indicators have a name; two clocks can light different indicators at the same position
 - (patricknitsch) Image library: GIFs and JPEGs kept once per instance (button Images in the studio tab), used in templates with `image('name')`, filled from files or the LaMetric gallery; the simulated preview draws inline icons
+- (patricknitsch) A notification is rendered 500 ms after its trigger, so that states written in the same update (e.g. hass attributes after the state) are read
 
 ## License
 

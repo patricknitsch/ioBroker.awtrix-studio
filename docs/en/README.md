@@ -127,6 +127,8 @@ An indicator has a **name** (by which the clocks share it) and a **position** (1
 
 A notification is shown when its state **takes** a value (it was known before and had another value), with one or two lines (text and/or state), an icon, a duration, scroll repeats, a sound, hold and queue options, and a delay before it may show again. It can be taken off when the state leaves the value. Each one is sent with its own name and dismissed by it.
 
+It is rendered half a second after its state takes the value, so that states written in the same update are there too: the hass adapter, for example, writes an entity's `state` before its attributes, which a template may read.
+
 ## States
 
 ```
