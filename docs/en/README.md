@@ -1,0 +1,131 @@
+# Awtrix Studio for ioBroker
+
+Apps, indicators and notifications for clocks running [AWTRIX NG](https://blueforcer.github.io/awtrix-ng/), built in a tab of the admin and kept up to date by the adapter.
+
+## Requirements
+
+- js-controller 6.0.11 or newer, admin 7.6.17 or newer, Node.js 22 or newer
+- A clock running **AWTRIX NG** (Ulanzi TC001 or TC002 flashed with NG, or a DIY clock), with MQTT switched on in its web page (**System → MQTT**)
+- Either an MQTT broker the clock already uses, or none: the adapter can be the broker
+
+## Setup
+
+### MQTT tab
+
+| Setting | Meaning |
+|---|---|
+| MQTT mode | **Client of an existing broker** (Mosquitto, the MQTT adapter…) or **Own broker**: the clocks connect to this adapter. |
+| Broker address, Port, TLS | Client mode: where the broker is. |
+| Listen on, Port | Own broker: where the adapter listens (default 1883). Point the clocks' MQTT settings to the ioBroker host and this port. |
+| User name, Password | Client: the login at the broker. Own broker: what the clocks must send (empty: no login). |
+
+`info.connection` is green while the adapter is connected to the broker, or while its own broker runs.
+
+### Clocks tab
+
+One line per clock: a name, its **MQTT prefix** (the clock's web page, System → MQTT, e.g. `awtrix_1f1b94`) and whether it is active. The user name and password of the clocks' web page are only needed when the page is protected: they are used to store animated icons on the clock and to set the order of the apps.
+
+## The studio tab
+
+Open **Awtrix Studio** in the admin's menu. The top shows the clock's real screen, the app on screen, and buttons for the previous and next app. Below: the apps with a live thumbnail and a switch each, the three indicators, and the notifications.
+
+### Simple apps
+
+Pick a **state**, a label, an icon and colors; the preview updates while you type.
+
+| Setting | What it does |
+|---|---|
+| State | The ioBroker state to show (type a part of its id or name). |
+| Label, label color | Optional text before the value, optionally in its own color. |
+| Decimals, unit | Round the value; show the unit of the state (`common.unit`) or a unit of your own. |
+| Hide when the value is 0 | Handy for solar production at night. |
+| Add a state | Up to five states on one line, each with its color; one without a value leaves the line. |
+| Color according to the value | Fixed, steps (two thresholds) or a gradient (presets or your own 2 to 5 points). |
+| Icon | Fixed, by state (one icon per value: a weather condition, a window contact…) or by value (steps: battery 0, 20, 50, 80 %…). |
+| Progress bar | From the app's state or another one, between two values. |
+| Layout (TC002) | Value, title and value, value and bar, two states, value and time: drawn on all 52 × 16 LEDs. |
+| Display | Duration, scrolling, text style (rainbow, gradient, blink, fade), background, effects, overlays, lifetime. |
+
+A state without a value (`null`, empty) hides the app.
+
+### Template apps
+
+A template is the **body of a JavaScript function**. It returns one page (an object), several pages (a list; they alternate) or nothing (`null` or `[]`, the app leaves the loop). The keys are those of the [AWTRIX NG pushed app API](https://blueforcer.github.io/awtrix-ng/); a key the clock does not know makes it refuse the app, and the tab shows why.
+
+Helpers available in a template:
+
+| Helper | Returns |
+|---|---|
+| `val(id)` | the value of a state (`null` if it has none) |
+| `num(id)` | the value as a number, or `null` |
+| `str(id)` | the value as text (`''` if none) |
+| `unit(id)`, `name(id)` | the unit and the name of the state's object |
+| `ts(id)`, `lc(id)` | its time stamp and last change |
+| `is(id, value)` | true if the state has this value (`true`/`false` also match `on`/`off`) |
+| `exists(id)` | true if the state has a value |
+| `time(format)`, `now()` | the current time (`'HH:mm'`, `'DD.MM.YYYY'`…), a `Date`; the app is rendered again every minute |
+| `fixed(n, d)`, `round(n, d)`, `clamp(n, lo, hi)`, `toNumber(x)`, `isNumber(x)` | numbers |
+| `gradient(n, [[value, color], …])`, `hex(color)`, `rgb(color)` | colors |
+
+The template is rendered again whenever a state it read changes, and published only if the result changed. It runs in its own JavaScript context with a time limit of 250 ms, without access to the adapter or Node.js.
+
+```js
+// Two pages that alternate
+const t = num('hm-rpc.0.ABC123.1.TEMPERATURE');
+if (t === null) return [];
+return [
+	{ text: fixed(t, 1) + '°C', icon: '2355', textColor: gradient(t, [[0, '#0066FF'], [25, '#FFFFFF'], [35, '#FF0000']]) },
+	{ text: time('HH:mm') },
+];
+```
+
+**Convert to template mode** in a simple app opens the template it generates.
+
+### Indicators
+
+Lit in a color while a state has a value (default `true`), or always lit with a color that follows a value. Optional blink or fade.
+
+### Notifications
+
+A notification is shown when its state **takes** a value (it was known before and had another value), with one or two lines (text and/or state), an icon, a duration, scroll repeats, a sound, hold and queue options, and a delay before it may show again. It can be taken off when the state leaves the value. Each one is sent with its own name and dismissed by it.
+
+## States
+
+```
+awtrix-studio.0
+├── info.connection                       connected to MQTT
+└── <clock>                               device, one per clock (its MQTT prefix)
+    ├── info.online / currentApp / ip / firmware
+    ├── control.next / previous / republish   buttons
+    ├── control.switchApp                 write an app name to show it
+    ├── control.notify                    write AWTRIX NG notification JSON (or plain text)
+    ├── apps.<name>.enabled               switch of an app
+    ├── indicators.<1|2|3>.enabled        switch of an indicator
+    └── notifications.<name>.enabled / send / dismiss
+```
+
+The settings of each app, indicator and notification are kept in the `native` of its channel object: they are part of every ioBroker backup and saving one does not restart the adapter.
+
+From a script:
+
+```js
+sendTo('awtrix-studio.0', 'notify', { clock: 'awtrix_1f1b94', text: 'Hello', icon: '2355', durationMs: 5000 });
+```
+
+## Icons
+
+`icon` can be a LaMetric gallery number (`2355`, or `lametric:2355`), or the name of an icon file stored on the clock (`/ICONS`). Gallery icons are downloaded once into the instance's data folder (`iobroker-data/awtrix-studio.0/icons.json`) and sent with the app; animated ones are stored on the clock (needs its web page) so that they play.
+
+## Differences from Awtrix Studio for Home Assistant
+
+- AWTRIX NG only.
+- ioBroker states instead of entities; no attributes (a state is one value).
+- Templates in JavaScript instead of Jinja. Exported template apps of Home Assistant are imported but must be rewritten.
+- A state is "unavailable" when it has no value (`null`).
+- Indicators and notifications compare values as text; `true`/`false` also match `on`/`off`.
+
+## Troubleshooting
+
+- *No message from this clock yet*: check the MQTT prefix and that MQTT is on in the clock's web page, and that the clock uses the same broker (or the adapter's).
+- *Refused by the clock*: the clock refused a key; the tab shows the field.
+- *Message too large*: AWTRIX NG drops messages above 8187 bytes (topic included); use fewer pages or a smaller icon.

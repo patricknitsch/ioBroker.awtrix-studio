@@ -1,4 +1,5 @@
 ![Logo](admin/awtrix-studio.png)
+
 # ioBroker.awtrix-studio
 
 [![NPM version](https://img.shields.io/npm/v/iobroker.awtrix-studio.svg)](https://www.npmjs.com/package/iobroker.awtrix-studio)
@@ -6,118 +7,54 @@
 ![Number of Installations](https://iobroker.live/badges/awtrix-studio-installed.svg)
 ![Current version in stable repository](https://iobroker.live/badges/awtrix-studio-stable.svg)
 
-[![NPM](https://nodei.co/npm/iobroker.awtrix-studio.png?downloads=true)](https://nodei.co/npm/iobroker.awtrix-studio/)
-
 **Tests:** ![Test and Release](https://github.com/patricknitsch/ioBroker.awtrix-studio/workflows/Test%20and%20Release/badge.svg)
 
-## awtrix-studio adapter for ioBroker
+## Awtrix Studio adapter for ioBroker
 
-Apps, indicators and notifications for AWTRIX NG clocks over MQTT, with a studio tab, live preview and screen mirror
+Put any ioBroker state on your [AWTRIX NG](https://blueforcer.github.io/awtrix-ng/) clock (Ulanzi TC001, Ulanzi TC002, DIY) and let it update itself. Apps, indicators and notifications are made in the **Awtrix Studio** tab of the admin, with a live preview, a mirror of the clock's real screen and a button to try an app on the clock before saving it. No scripts needed.
 
-## Developer manual
-This section is intended for the developer. It can be deleted later.
+The clocks are reached over **MQTT**: either through the broker they already use (Mosquitto, the MQTT adapter…) or through a small broker built into this adapter.
 
-### DISCLAIMER
+This adapter is a port of [Awtrix Studio for Home Assistant](https://github.com/3615nulsi/ha-awtrix-studio) by 3615nulsi (MIT): the studio, the simple mode, the layouts, the display options, the icons and the notifications follow it closely. Templates are written in JavaScript instead of Jinja.
 
-Please make sure that you consider copyrights and trademarks when you use names or logos of a company and add a disclaimer to your README.
-You can check other adapters for examples or ask in the developer community. Using a name or logo of a company without permission may cause legal problems for you.
+> Not affiliated with Ulanzi, Blueforcer (AWTRIX) or LaMetric. Names are used only to describe compatibility.
 
-### Getting started
+### What it does
 
-You are almost done, only a few steps left:
-1. Create a new repository on GitHub with the name `ioBroker.awtrix-studio`
-1. Initialize the current folder as a new git repository:  
-	```bash
-	git init -b main
-	git add .
-	git commit -m "Initial commit"
-	```
-1. Link your local repository with the one on GitHub:  
-	```bash
-	git remote add origin https://github.com/patricknitsch/ioBroker.awtrix-studio
-	```
+- **Simple apps**: pick a state, a label, an icon and colors. The color can be fixed, change by steps or follow a gradient. Up to five states on one line, a progress bar, an icon that follows a state or a value.
+- **Layouts for the TC002** (52 × 16): value, title and value, value and bar, two lines, value and time.
+- **Template apps**: the body of a JavaScript function that returns the clock's JSON; several pages alternate on their own.
+- **Indicators**: the three colored lights, lit in a state or colored along a gradient.
+- **Notifications**: a message when a state takes a value, taken off again when it leaves it.
+- **LaMetric icons** without uploading anything to the clock; animated icons are stored on the clock automatically.
+- **Order of the apps**, **export and import** (also of files from Awtrix Studio for Home Assistant: their simple apps work after picking ioBroker states).
+- Apps are published only when what they show changes, and nothing is written to the history.
 
-1. Push all files to the GitHub repo:  
-	```bash
-	git push origin main
-	```
-1. Add a new secret under https://github.com/patricknitsch/ioBroker.awtrix-studio/settings/secrets. It must be named `AUTO_MERGE_TOKEN` and contain a personal access token with push access to the repository, e.g. yours. You can create a new token under https://github.com/settings/tokens.
+Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://github.com/klein0r/ioBroker.awtrix-light) and [awtrix-ng](https://github.com/klein0r/ioBroker.awtrix-ng) adapters drive the clocks over HTTP with states per setting; this adapter is about building apps visually over MQTT. Both can be used side by side as long as they do not push apps with the same names.
 
-1. Head over to [main.js](main.js) and start programming!
+## Documentation
 
-### Best Practices
-We've collected some [best practices](https://github.com/ioBroker/ioBroker.repositories#development-and-coding-best-practices) regarding ioBroker development and coding in general. If you're new to ioBroker or Node.js, you should
-check them out. If you're already experienced, you should also take a look at them - you might learn something new :)
-
-### State Roles
-When creating state objects, it is important to use the correct role for the state. The role defines how the state should be interpreted by visualizations and other adapters. For a list of available roles and their meanings, please refer to the [state roles documentation](https://www.iobroker.net/#en/documentation/dev/stateroles.md).
-
-**Important:** Do not invent your own custom role names. If you need a role that is not part of the official list, please contact the ioBroker developer community for guidance and discussion about adding new roles.
-
-### Scripts in `package.json`
-Several npm scripts are predefined for your convenience. You can run them using `npm run <scriptname>`
-| Script name | Description |
-|-------------|-------------|
-| `test:js` | Executes the tests you defined in `*.test.js` files. |
-| `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
-| `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
-| `test` | Performs a minimal test run on package files and your tests. |
-| `check` | Performs a type-check on your code (without compiling anything). |
-| `lint` | Runs `ESLint` to check your code for formatting errors and potential bugs. |
-| `translate` | Translates texts in your adapter to all required languages, see [`@iobroker/adapter-dev`](https://github.com/ioBroker/adapter-dev#manage-translations) for more details. |
-| `release` | Creates a new release, see [`@alcalzone/release-script`](https://github.com/AlCalzone/release-script#usage) for more details. |
-
-### Writing tests
-When done right, testing code is invaluable, because it gives you the 
-confidence to change your code while knowing exactly if and when 
-something breaks. A good read on the topic of test-driven development 
-is https://hackernoon.com/introduction-to-test-driven-development-tdd-61a13bc92d92. 
-Although writing tests before the code might seem strange at first, but it has very 
-clear upsides.
-
-The template provides you with basic tests for the adapter startup and package files.
-It is recommended that you add your own tests into the mix.
-
-### Publishing the adapter
-Using GitHub Actions, you can enable automatic releases on npm whenever you push a new git tag that matches the form 
-`v<major>.<minor>.<patch>`. We **strongly recommend** that you do. The necessary steps are described in `.github/workflows/test-and-release.yml`.
-
-Since you installed the release script, you can create a new
-release simply by calling:
-```bash
-npm run release
-```
-Additional command line options for the release script are explained in the
-[release-script documentation](https://github.com/AlCalzone/release-script#command-line).
-
-To get your adapter released in ioBroker, please refer to the documentation 
-of [ioBroker.repositories](https://github.com/ioBroker/ioBroker.repositories#requirements-for-adapter-to-get-added-to-the-latest-repository).
-
-### Test the adapter manually with dev-server
-Since you set up `dev-server`, you can use it to run, test and debug your adapter.
-
-You may start `dev-server` by calling from your dev directory:
-```bash
-dev-server watch
-```
-
-The ioBroker.admin interface will then be available at http://localhost:undefined/
-
-Please refer to the [`dev-server` documentation](https://github.com/ioBroker/dev-server#command-line) for more details.
+- [English](docs/en/README.md)
+- [Deutsch](docs/de/README.md)
 
 ## Changelog
+
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
 
 ### **WORK IN PROGRESS**
-* (patricknitsch) initial release
+
+- (patricknitsch) Initial release: port of Awtrix Studio for Home Assistant to ioBroker, for AWTRIX NG over MQTT (client or own broker), with the studio tab, simple and JavaScript template apps, indicators, notifications, LaMetric icons, app order, export and import
 
 ## License
+
 MIT License
 
 Copyright (c) 2026 patricknitsch <patricknitsch@web.de>
+
+Based on Awtrix Studio for Home Assistant, Copyright (c) 2026 3615nulsi, MIT License.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

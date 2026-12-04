@@ -50,6 +50,7 @@ class AwtrixStudio extends utils.Adapter {
 		this.api = null;
 		this.store = new ItemStore(this);
 		this.infoTimers = new Map();
+		this.unloading = false;
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
 		this.on('message', this.onMessage.bind(this));
@@ -91,7 +92,7 @@ class AwtrixStudio extends utils.Adapter {
 		const mode = config.mqttMode === 'server' ? 'server' : 'client';
 		const port = Number(config.port) || 1883;
 		if (mode === 'client' && !config.host) {
-			this.log.error(
+			this.log.warn(
 				'No MQTT broker is set: enter its address in the instance settings, or let the adapter be the broker.',
 			);
 			return;
@@ -200,6 +201,9 @@ class AwtrixStudio extends utils.Adapter {
 		};
 		this.clocks.set(dev, clock);
 		manager.addListener(() => {
+			if (this.unloading) {
+				return;
+			}
 			this.api?.changed(clock);
 			this.scheduleInfo(clock);
 		});
@@ -439,7 +443,9 @@ class AwtrixStudio extends utils.Adapter {
 			await target.disable({ remove: true });
 		}
 		await this.setStateAsync(`${clock.dev}.${path}.enabled`, enabled, true);
-		this.api?.changed(clock);
+		if (!this.unloading) {
+			this.api?.changed(clock);
+		}
 		return true;
 	}
 
@@ -492,6 +498,7 @@ class AwtrixStudio extends utils.Adapter {
 	 * @param {() => void} callback - Callback function
 	 */
 	async onUnload(callback) {
+		this.unloading = true;
 		try {
 			this.api?.releaseWaiters();
 			for (const timer of this.infoTimers.values()) {

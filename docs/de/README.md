@@ -1,0 +1,131 @@
+# Awtrix Studio für ioBroker
+
+Apps, Indikatoren und Benachrichtigungen für Uhren mit [AWTRIX NG](https://blueforcer.github.io/awtrix-ng/), erstellt in einem Tab des Admins und vom Adapter aktuell gehalten.
+
+## Voraussetzungen
+
+- js-controller 6.0.11 oder neuer, Admin 7.6.17 oder neuer, Node.js 22 oder neuer
+- Eine Uhr mit **AWTRIX NG** (Ulanzi TC001 oder TC002 mit NG geflasht, oder Eigenbau), MQTT auf ihrer Webseite eingeschaltet (**System → MQTT**)
+- Ein MQTT-Broker, den die Uhr schon nutzt – oder keiner: Der Adapter kann selbst Broker sein
+
+## Einrichtung
+
+### Reiter MQTT
+
+| Einstellung | Bedeutung |
+|---|---|
+| MQTT-Modus | **Client eines vorhandenen Brokers** (Mosquitto, MQTT-Adapter …) oder **Eigener Broker**: Die Uhren verbinden sich mit diesem Adapter. |
+| Broker-Adresse, Port, TLS | Client-Modus: wo der Broker läuft. |
+| Lauschen auf, Port | Eigener Broker: wo der Adapter lauscht (Standard 1883). In den MQTT-Einstellungen der Uhren den ioBroker-Host und diesen Port eintragen. |
+| Benutzername, Passwort | Client: Anmeldung am Broker. Eigener Broker: was die Uhren senden müssen (leer: ohne Anmeldung). |
+
+`info.connection` ist grün, solange der Adapter mit dem Broker verbunden ist bzw. sein eigener Broker läuft.
+
+### Reiter Uhren
+
+Eine Zeile pro Uhr: Name, **MQTT-Präfix** (Webseite der Uhr, System → MQTT, z. B. `awtrix_1f1b94`) und ob sie aktiv ist. Benutzername und Passwort der Webseite der Uhren sind nur nötig, wenn die Seite geschützt ist: Damit werden animierte Icons auf der Uhr gespeichert und die Reihenfolge der Apps gesetzt.
+
+## Der Studio-Tab
+
+**Awtrix Studio** im Menü des Admins öffnen. Oben: das echte Display der Uhr, die angezeigte App und Knöpfe für vorherige und nächste App. Darunter: die Apps mit Live-Vorschau und Schalter, die drei Indikatoren und die Benachrichtigungen.
+
+### Einfache Apps
+
+**Datenpunkt**, Beschriftung, Icon und Farben wählen; die Vorschau folgt jeder Eingabe.
+
+| Einstellung | Wirkung |
+|---|---|
+| Datenpunkt | Der anzuzeigende ioBroker-Datenpunkt (Teil der ID oder des Namens tippen). |
+| Beschriftung, Farbe | Optionaler Text vor dem Wert, optional in eigener Farbe. |
+| Nachkommastellen, Einheit | Wert runden; Einheit des Datenpunkts (`common.unit`) oder eine eigene. |
+| Ausblenden bei 0 | Praktisch für PV-Erzeugung nachts. |
+| Datenpunkt hinzufügen | Bis zu fünf Datenpunkte in einer Zeile, jeder in seiner Farbe; einer ohne Wert verschwindet. |
+| Farbe nach Wert | Fest, Stufen (zwei Schwellen) oder Verlauf (Vorlagen oder 2 bis 5 eigene Punkte). |
+| Icon | Fest, nach Zustand (ein Icon pro Wert: Wetterlage, Fensterkontakt …) oder nach Wert (Stufen: Akku 0, 20, 50, 80 % …). |
+| Fortschrittsbalken | Aus dem Datenpunkt der App oder einem anderen, zwischen zwei Werten. |
+| Layout (TC002) | Wert, Titel und Wert, Wert und Balken, zwei Datenpunkte, Wert und Uhrzeit: über alle 52 × 16 LEDs. |
+| Anzeige | Dauer, Scrollen, Textstil (Regenbogen, Verlauf, Blinken, Pulsieren), Hintergrund, Effekte, Overlays, Lebensdauer. |
+
+Ein Datenpunkt ohne Wert (`null`, leer) blendet die App aus.
+
+### Template-Apps
+
+Ein Template ist der **Rumpf einer JavaScript-Funktion**. Es gibt eine Seite (Objekt), mehrere Seiten (Liste, sie wechseln sich ab) oder nichts zurück (`null` oder `[]`, die App verlässt die Schleife). Die Schlüssel sind die der [AWTRIX-NG-API für Pushed Apps](https://blueforcer.github.io/awtrix-ng/); einen unbekannten Schlüssel lehnt die Uhr ab, und der Tab zeigt den Grund.
+
+Verfügbare Helfer:
+
+| Helfer | Ergebnis |
+|---|---|
+| `val(id)` | Wert eines Datenpunkts (`null`, wenn keiner) |
+| `num(id)` | Wert als Zahl oder `null` |
+| `str(id)` | Wert als Text (`''`, wenn keiner) |
+| `unit(id)`, `name(id)` | Einheit und Name aus dem Objekt |
+| `ts(id)`, `lc(id)` | Zeitstempel und letzte Änderung |
+| `is(id, wert)` | true, wenn der Datenpunkt den Wert hat (`true`/`false` passen auch zu `on`/`off`) |
+| `exists(id)` | true, wenn der Datenpunkt einen Wert hat |
+| `time(format)`, `now()` | aktuelle Zeit (`'HH:mm'`, `'DD.MM.YYYY'` …), ein `Date`; die App wird jede Minute neu berechnet |
+| `fixed(n, d)`, `round(n, d)`, `clamp(n, lo, hi)`, `toNumber(x)`, `isNumber(x)` | Zahlen |
+| `gradient(n, [[wert, farbe], …])`, `hex(farbe)`, `rgb(farbe)` | Farben |
+
+Das Template wird neu berechnet, sobald sich ein gelesener Datenpunkt ändert, und nur gesendet, wenn sich das Ergebnis geändert hat. Es läuft in einem eigenen JavaScript-Kontext mit 250 ms Zeitlimit, ohne Zugriff auf Adapter oder Node.js.
+
+```js
+// Zwei Seiten im Wechsel
+const t = num('hm-rpc.0.ABC123.1.TEMPERATURE');
+if (t === null) return [];
+return [
+	{ text: fixed(t, 1) + '°C', icon: '2355', textColor: gradient(t, [[0, '#0066FF'], [25, '#FFFFFF'], [35, '#FF0000']]) },
+	{ text: time('HH:mm') },
+];
+```
+
+**In Template-Modus umwandeln** in einer einfachen App öffnet das Template, das sie erzeugt.
+
+### Indikatoren
+
+Leuchten in einer Farbe, solange ein Datenpunkt einen Wert hat (Standard `true`), oder immer, mit einer Farbe nach Wert. Optional blinkend oder pulsierend.
+
+### Benachrichtigungen
+
+Eine Benachrichtigung erscheint, wenn ihr Datenpunkt einen Wert **annimmt** (er war vorher bekannt und hatte einen anderen Wert) – mit ein oder zwei Zeilen (Text und/oder Datenpunkt), Icon, Dauer, Scroll-Wiederholungen, Ton, Halten, Einreihen und einer Sperrzeit. Sie kann wieder weggenommen werden, wenn der Datenpunkt den Wert verlässt. Jede wird mit eigenem Namen gesendet und über ihn weggenommen.
+
+## Datenpunkte
+
+```
+awtrix-studio.0
+├── info.connection                       mit MQTT verbunden
+└── <uhr>                                 Gerät, eines pro Uhr (ihr MQTT-Präfix)
+    ├── info.online / currentApp / ip / firmware
+    ├── control.next / previous / republish   Knöpfe
+    ├── control.switchApp                 App-Namen schreiben, um sie anzuzeigen
+    ├── control.notify                    AWTRIX-NG-Benachrichtigung als JSON (oder Text) schreiben
+    ├── apps.<name>.enabled               Schalter einer App
+    ├── indicators.<1|2|3>.enabled        Schalter eines Indikators
+    └── notifications.<name>.enabled / send / dismiss
+```
+
+Die Einstellungen jeder App, jedes Indikators und jeder Benachrichtigung liegen im `native` ihres Kanal-Objekts: Sie sind in jedem ioBroker-Backup enthalten, und Speichern startet den Adapter nicht neu.
+
+Aus einem Skript:
+
+```js
+sendTo('awtrix-studio.0', 'notify', { clock: 'awtrix_1f1b94', text: 'Hallo', icon: '2355', durationMs: 5000 });
+```
+
+## Icons
+
+`icon` ist eine Nummer der LaMetric-Galerie (`2355` oder `lametric:2355`) oder der Name einer Icon-Datei auf der Uhr (`/ICONS`). Galerie-Icons werden einmal in den Datenordner der Instanz geladen (`iobroker-data/awtrix-studio.0/icons.json`) und mit der App gesendet; animierte werden auf der Uhr gespeichert (braucht ihre Webseite), damit sie abgespielt werden.
+
+## Unterschiede zu Awtrix Studio für Home Assistant
+
+- Nur AWTRIX NG.
+- ioBroker-Datenpunkte statt Entitäten; keine Attribute (ein Datenpunkt ist ein Wert).
+- Templates in JavaScript statt Jinja. Exportierte Template-Apps aus Home Assistant werden importiert, müssen aber umgeschrieben werden.
+- Ein Datenpunkt gilt als „nicht verfügbar“, wenn er keinen Wert hat (`null`).
+- Indikatoren und Benachrichtigungen vergleichen Werte als Text; `true`/`false` passen auch zu `on`/`off`.
+
+## Fehlersuche
+
+- *Noch keine Nachricht von dieser Uhr*: MQTT-Präfix prüfen, MQTT auf der Webseite der Uhr einschalten, und dass die Uhr denselben Broker nutzt (oder den des Adapters).
+- *Von der Uhr abgelehnt*: Die Uhr kennt einen Schlüssel nicht; der Tab zeigt das Feld.
+- *Nachricht zu groß*: AWTRIX NG verwirft Nachrichten über 8187 Bytes (Topic eingeschlossen); weniger Seiten oder ein kleineres Icon verwenden.

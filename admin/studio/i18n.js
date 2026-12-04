@@ -458,8 +458,9 @@ const STRINGS = {
   },
 };
 
+const errors = { ...STRINGS.en.errors, ...EN_IOBROKER.errors };
 Object.assign(STRINGS.en, EN_IOBROKER);
-STRINGS.en.errors = { ...STRINGS.en.errors, ...EN_IOBROKER.errors };
+STRINGS.en.errors = errors;
 STRINGS.de = DE;
 
 export function translator(language) {
