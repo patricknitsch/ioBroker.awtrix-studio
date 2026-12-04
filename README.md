@@ -1,1 +1,75 @@
+![Logo](admin/awtrix-studio.png)
+
 # ioBroker.awtrix-studio
+
+[![NPM version](https://img.shields.io/npm/v/iobroker.awtrix-studio.svg)](https://www.npmjs.com/package/iobroker.awtrix-studio)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.awtrix-studio.svg)](https://www.npmjs.com/package/iobroker.awtrix-studio)
+![Number of Installations](https://iobroker.live/badges/awtrix-studio-installed.svg)
+![Current version in stable repository](https://iobroker.live/badges/awtrix-studio-stable.svg)
+
+**Tests:** ![Test and Release](https://github.com/patricknitsch/ioBroker.awtrix-studio/workflows/Test%20and%20Release/badge.svg)
+
+## Awtrix Studio adapter for ioBroker
+
+Put any ioBroker state on your [AWTRIX NG](https://blueforcer.github.io/awtrix-ng/) clock (Ulanzi TC001, Ulanzi TC002, DIY) and let it update itself. Apps, indicators and notifications are made in the **Awtrix Studio** tab of the admin, with a live preview, a mirror of the clock's real screen and a button to try an app on the clock before saving it. No scripts needed.
+
+The clocks are reached over **MQTT**: either through the broker they already use (Mosquitto, the MQTT adapter…) or through a small broker built into this adapter.
+
+This adapter is a port of [Awtrix Studio for Home Assistant](https://github.com/3615nulsi/ha-awtrix-studio) by 3615nulsi (MIT): the studio, the simple mode, the layouts, the display options, the icons and the notifications follow it closely. Templates are written in JavaScript instead of Jinja.
+
+> Not affiliated with Ulanzi, Blueforcer (AWTRIX) or LaMetric. Names are used only to describe compatibility.
+
+### What it does
+
+- **Simple apps**: pick a state, a label, an icon and colors. The color can be fixed, change by steps or follow a gradient. Up to five states on one line, a progress bar, an icon that follows a state or a value.
+- **Layouts for the TC002** (52 × 16): value, title and value, value and bar, two lines, value and time.
+- **Template apps**: the body of a JavaScript function that returns the clock's JSON; several pages alternate on their own.
+- **Indicators**: the three colored lights, lit in a state or colored along a gradient.
+- **Notifications**: a message when a state takes a value, taken off again when it leaves it.
+- **LaMetric icons** without uploading anything to the clock; animated icons are stored on the clock automatically.
+- **Order of the apps**, **export and import** (also of files from Awtrix Studio for Home Assistant: their simple apps work after picking ioBroker states).
+- Apps are published only when what they show changes, and nothing is written to the history.
+
+Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://github.com/klein0r/ioBroker.awtrix-light) and [awtrix-ng](https://github.com/klein0r/ioBroker.awtrix-ng) adapters drive the clocks over HTTP with states per setting; this adapter is about building apps visually over MQTT. Both can be used side by side as long as they do not push apps with the same names.
+
+## Documentation
+
+- [English](docs/en/README.md)
+- [Deutsch](docs/de/README.md)
+
+## Changelog
+
+<!--
+	Placeholder for the next version (at the beginning of the line):
+	### **WORK IN PROGRESS**
+-->
+
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Initial release: port of Awtrix Studio for Home Assistant to ioBroker, for AWTRIX NG over MQTT (client or own broker), with the studio tab, simple and JavaScript template apps, indicators, notifications, LaMetric icons, app order, export and import
+
+## License
+
+MIT License
+
+Copyright (c) 2026 patricknitsch <patricknitsch@web.de>
+
+Based on Awtrix Studio for Home Assistant, Copyright (c) 2026 3615nulsi, MIT License.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Awtrix Studio</title>
+		<script src="../../lib/js/socket.io.js"></script>
+		<style>
+			html,
+			body {
+				margin: 0;
+				height: 100%;
+				font-family: Roboto, system-ui, sans-serif;
+				background: var(--primary-background-color);
+				color: var(--primary-text-color);
+			}
+			:root {
+				--primary-background-color: #f4f5f7;
+				--card-background-color: #fff;
+				--primary-text-color: #1f2328;
+				--secondary-text-color: #5f6368;
+				--divider-color: #e3e5e8;
+				--primary-color: #3399cc;
+				--app-header-background-color: #3399cc;
+			}
+			:root.dark {
+				--primary-background-color: #121212;
+				--card-background-color: #1e1e1e;
+				--primary-text-color: #e8eaed;
+				--secondary-text-color: #9aa0a6;
+				--divider-color: #3c4043;
+				--primary-color: #4dabf5;
+				--app-header-background-color: #272727;
+				color-scheme: dark;
+			}
+			#start {
+				padding: 24px;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="start">Awtrix Studio …</div>
+		<script type="module">
+			import './studio/awtrix-studio-panel.js';
+			import { start } from './studio/bridge.js';
+
+			// The admin's theme: from the address, else the one admin keeps, else the system's.
+			const params = new URLSearchParams(window.location.search);
+			let theme = params.get('react') || params.get('theme') || '';
+			try {
+				theme = theme || window.localStorage.getItem('App.themeName') || '';
+			} catch {
+				// private mode
+			}
+			const dark = theme ? /dark|blue/.test(theme) : window.matchMedia('(prefers-color-scheme: dark)').matches;
+			document.documentElement.classList.toggle('dark', dark);
+
+			const panel = document.createElement('awtrix-studio-panel');
+			start(window.io, panel)
+				.then(() => document.getElementById('start').replaceWith(panel))
+				.catch(err => {
+					document.getElementById('start').textContent = `Awtrix Studio cannot start: ${err && err.message ? err.message : err}`;
+				});
+		</script>
+	</body>
+</html>
