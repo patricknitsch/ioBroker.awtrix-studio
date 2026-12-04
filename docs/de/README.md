@@ -89,6 +89,7 @@ Verfügbare Helfer:
 | `fixed(n, d)`, `round(n, d)`, `clamp(n, lo, hi)`, `toNumber(x)`, `isNumber(x)` | Zahlen |
 | `gradient(n, [[wert, farbe], …])`, `hex(farbe)`, `rgb(farbe)` | Farben |
 | `image(name)` | ein Bild der Bibliothek als Data-URI, für `icon` (auch in `icons`); `null`, wenn es keines gibt |
+| `display()` | der Bildschirm der Uhr, für die gerade gerechnet wird, `{width, height}` (32 x 8, bis die Uhr ihre Größe meldet): eine App, die Uhren verschiedener Breite teilen, zeichnet für jede passend, z. B. `const breit = display().width >= 64` |
 
 Das Template wird neu berechnet, sobald sich ein gelesener Datenpunkt ändert, und nur gesendet, wenn sich das Ergebnis geändert hat. Es läuft in einem eigenen JavaScript-Kontext mit 250 ms Zeitlimit, ohne Zugriff auf Adapter oder Node.js.
 

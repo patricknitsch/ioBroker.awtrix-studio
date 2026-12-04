@@ -89,6 +89,7 @@ Helpers available in a template:
 | `fixed(n, d)`, `round(n, d)`, `clamp(n, lo, hi)`, `toNumber(x)`, `isNumber(x)` | numbers |
 | `gradient(n, [[value, color], …])`, `hex(color)`, `rgb(color)` | colors |
 | `image(name)` | an image of the library as a data URI, for `icon` (also in `icons`); `null` if there is none |
+| `display()` | the screen of the clock it renders for, `{width, height}` (32 x 8 until the clock reports it): one app shared by clocks of different widths can draw for each, e.g. `const wide = display().width >= 64` |
 
 The template is rendered again whenever a state it read changes, and published only if the result changed. It runs in its own JavaScript context with a time limit of 250 ms, without access to the adapter or Node.js.
 
