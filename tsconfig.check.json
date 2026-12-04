@@ -8,6 +8,7 @@
 	],
 	"exclude": [
 		"admin/**",
+		"src-tab/**",
 		"**/*.test.js",
 		"test/**",
 		"**/build",

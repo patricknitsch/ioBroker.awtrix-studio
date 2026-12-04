@@ -118,6 +118,8 @@
 					root.classList.add(theme === 'blue' ? 'theme-blue' : 'theme-dark');
 				}
 				root.classList.add(`theme-${theme}`);
+				// For the admin's own dialogs (the state selection).
+				root.dataset.themeName = theme;
 			}
 			applyTheme();
 

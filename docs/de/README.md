@@ -45,9 +45,11 @@ Solange die Instanz läuft, listet der Reiter Uhren jede AWTRIX-NG-Uhr, die sie 
 
 **Datenpunkt**, Beschriftung, Icon und Farben wählen; die Vorschau folgt jeder Eingabe.
 
+Jedes Datenpunkt-Feld (App, Zeile, Icon, Fortschrittsbalken, Indikator, Benachrichtigung) hat einen Knopf zur **Auswahl eines vorhandenen Datenpunkts**. Am Laptop oder PC öffnet er den Auswahldialog des Admins, wie in anderen Adaptern. Auf dem Handy (Tab schmaler als 700 px) öffnet er eine bildschirmfüllende Liste für die Bedienung mit dem Finger: die Datenpunkte als Baum ihrer IDs mit Namen und aktuellem Wert, dazu eine Suche nach ID oder Name. Ein Tipp übernimmt den Datenpunkt.
+
 | Einstellung | Wirkung |
 |---|---|
-| Datenpunkt | Der anzuzeigende ioBroker-Datenpunkt (Teil der ID oder des Namens tippen). |
+| Datenpunkt | Der anzuzeigende ioBroker-Datenpunkt: Teil der ID oder des Namens tippen, oder mit dem Knopf neben dem Feld die Datenpunkt-Auswahl öffnen. |
 | Beschriftung, Farbe | Optionaler Text vor dem Wert, optional in eigener Farbe. |
 | Nachkommastellen, Einheit | Wert runden; Einheit des Datenpunkts (`common.unit`) oder eine eigene. |
 | Ausblenden bei 0 | Praktisch für PV-Erzeugung nachts. |

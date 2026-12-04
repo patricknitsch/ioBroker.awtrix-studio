@@ -45,9 +45,11 @@ Open **Awtrix Studio** in the admin's menu. The top shows the clock's real scree
 
 Pick a **state**, a label, an icon and colors; the preview updates while you type.
 
+Every state field (app, line, icon, progress bar, indicator, notification) has a button to **pick an existing state**. On a laptop or desktop it opens the admin's own selection dialog, the one other adapters use. On a phone (tab narrower than 700 px) it opens a full-screen list made for touch: the states as a tree of their ids with their names and current values, and a search by id or name. A tap takes the state.
+
 | Setting | What it does |
 |---|---|
-| State | The ioBroker state to show (type a part of its id or name). |
+| State | The ioBroker state to show: type a part of its id or name, or open the state browser with the button next to the field. |
 | Label, label color | Optional text before the value, optionally in its own color. |
 | Decimals, unit | Round the value; show the unit of the state (`common.unit`) or a unit of your own. |
 | Hide when the value is 0 | Handy for solar production at night. |

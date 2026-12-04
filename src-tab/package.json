@@ -1,0 +1,21 @@
+{
+  "name": "awtrix-studio-select-id",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@iobroker/gui-components": "^10.4.9",
+    "@iobroker/socket-client": "*",
+    "@mui/icons-material": "^9.3.1",
+    "@mui/material": "^9.2.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.0",
+    "vite": "^8.3.8"
+  }
+}
