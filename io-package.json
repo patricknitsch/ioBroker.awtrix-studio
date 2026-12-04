@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "awtrix-studio",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "news": {
+      "0.0.3": {
+        "en": "Add NPM Release",
+        "de": "NPM Release",
+        "ru": "Добавить релиз NPM",
+        "pt": "Add NPM Release",
+        "nl": "NPM-release toevoegen",
+        "fr": "Ajouter NPM Release",
+        "it": "Aggiungi NPM",
+        "es": "Añadir NPM Release",
+        "pl": "Dodaj wydanie NPM",
+        "uk": "Додати випуск NPM",
+        "zh-cn": "添加 NPM 版本"
+      },
       "0.0.2": {
         "en": "Initial release: port of Awtrix Studio for Home Assistant to ioBroker, for AWTRIX NG over MQTT (client or own broker), with the studio tab, simple and JavaScript template apps, indicators, notifications, LaMetric icons, app order, export and import\nLogins for MQTT and the clocks' web page can come from the ioBroker credentials (System settings → Credentials)\nMessage `help` for AI agents (MCP server, pi-agent), declared in `common.supportedMessages.help`\nInfo log when the broker connects, clocks connect, come online or go offline, and for clocks seen on MQTT that are not set up\nGuide to the MQTT prefix in the settings, with the list of clocks seen on MQTT\nThe studio tab follows the admin's theme (light, dark, blue, colored…), also when it is changed\nTests on Node.js 22, 24 and 26\nEvery state field of the studio tab has a button to pick an existing state: the admin's own selection dialog on laptops and desktops, a full-screen browser made for touch on phones\nApps, indicators and notifications are kept once for all clocks: each runs on every clock or on the clocks chosen, with a switch per clock; items kept per clock are moved once at start\nIndicators have a name; two clocks can light different indicators at the same position\nImage library: GIFs and JPEGs kept once per instance (button Images in the studio tab), used in templates with `image('name')`, filled from files or the LaMetric gallery; the simulated preview draws inline icons\nA notification is rendered 500 ms after its trigger, so that states written in the same update (e.g. hass attributes after the state) are read\nTemplate helper `display()`: the screen of the clock rendering it (`{width, height}`), so one app can suit a 32 x 8 and a 64 x 8 clock; apps are rendered again when a clock reports its size\nNew logo (from the awtrix-ng adapter)",
         "de": "Erste Version: Portierung von Awtrix Studio for Home Assistant auf ioBroker, für AWTRIX NG über MQTT (Kunde oder eigener Broker), mit Studio-Tab, einfachen JavaScript-Template-Apps, Indikatoren, LaMetric-Symbole, App-Bestellung, Export und Import\nLogins für MQTT und die Uhren-Webseite können von ioBroker kommen (Systemeinstellungen → Daten)\nHilfemeldung für AI-Agenten (MCP Server, Pi-Agent), deklariert in `common.supportedMessages.Help`\nInfo-Log, wenn sich der Broker verbindet, online oder offline geht und für Uhren auf MQTT, die nicht eingerichtet sind\nAnleitung zum MQTT-Präfix in den Einstellungen mit der Uhrliste auf MQTT\nDer Studio-Tab folgt dem Admin-Thema (hell, dunkel, blau, farbig...), auch wenn es geändert wird\nTests auf Node.js 22, 24 und 26\nIn jedem Status-Feld des Studio-Tabs können Sie einen Status auswählen: Admin-eigener Auswahldialog auf Laptops und PCs, Touch-Browser auf Telefonen\nApps, Anzeigen und Benachrichtigungen werden einmal für alle Uhren angezeigt: jede Uhr oder nach Wahl, mit Schalter pro Uhr; Elemente pro Uhr werden beim Start einmal bewegt\nBlinker haben einen Namen; zwei Uhren können an derselben Stelle leuchten\nBildbibliothek: GIFs und JPEGs pro Instanz (Button Bilder im Studio-Tab), verwendet in Vorlagen mit `image ('name') `, gefüllt aus Dateien oder der LaMetric-Galerie; die simulierte Vorschau zeigt Inline-Icons\nEine Meldung erfolgt 500 ms nach dem Trigger, sodass die im gleichen Update enthaltenen Zustände gelesen werden\nTemplate Helper `display () `: Der Bildschirm der Uhr (` {width, height} `), sodass eine App für 32 x 8 und 64 x 8 Uhr passt; Apps werden neu gerendert, wenn eine Uhr ihre Größe meldet\nNeues Logo (vom Astrix-NG-Adapter)",
