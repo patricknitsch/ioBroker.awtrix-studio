@@ -138,7 +138,7 @@ awtrix-studio.0
 ├── items.apps.<name>, items.indicators.<name>, items.notifications.<name>
 │                                         Einstellungen der Apps, Indikatoren, Benachrichtigungen (nur lesen)
 └── <uhr>                                 Gerät, eines pro Uhr (ihr MQTT-Präfix)
-    ├── info.online / currentApp / ip / firmware
+    ├── info.online / unreachable / currentApp / ip / firmware
     ├── control.next / previous / republish   Knöpfe
     ├── control.switchApp                 App-Namen schreiben, um sie anzuzeigen
     ├── control.notify                    AWTRIX-NG-Benachrichtigung als JSON (oder Text) schreiben
