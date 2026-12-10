@@ -1,6 +1,6 @@
 {
   "name": "iobroker.awtrix-studio",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "description": "Apps, indicators and notifications for AWTRIX NG clocks over MQTT, with a studio tab, live preview and screen mirror",
   "author": {
     "name": "patricknitsch",

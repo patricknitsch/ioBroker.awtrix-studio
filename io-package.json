@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "awtrix-studio",
-    "version": "0.0.3",
+    "version": "0.1.0",
     "news": {
+      "0.1.0": {
+        "en": "New state `info.unreachable` for vis and iot, the inverse of `info.online`",
+        "de": "Neuer Status „info.unreachable“ für Vis und IoT, umgekehrt",
+        "ru": "Новое состояние «info.unreachable» для виз и Интернета вещей, противоположное состоянию «info.online»",
+        "pt": "Novo estado `info.unreachable` para vis e iot, o inverso de `info.online`",
+        "nl": "Nieuwe status `info.unreachable` voor vis en iot, het omgekeerde van `info.online`",
+        "fr": "Nouvel état « info.unreachable » pour Vis et IoT, l'inverse de « info.online »",
+        "it": "Nuovo stato info.unreachable per vis e iot, l'inverso di info.online",
+        "es": "Nuevo estado «info.inalcanzable» para vis e iot, a la inversa de «info.online»",
+        "pl": "Nowy stan `info.unreachable` dla vis i iot, odwrotność `info.online`",
+        "uk": "Новий стан `info.unreachable` для vis та iot, зворотний від `info.online`",
+        "zh-cn": "vis 和 iot 的新状态 “info.unreachable”，与 “info.online” 相反"
+      },
       "0.0.3": {
         "en": "Add NPM Release",
         "de": "NPM Release",
