@@ -43,6 +43,10 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) New state `info.unreachable` for vis and iot, the inverse of `info.online`
+
 ### 0.0.3 (2026-12-04)
 
 - (patricknitsch) Add NPM Release

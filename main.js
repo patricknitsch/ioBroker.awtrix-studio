@@ -402,6 +402,22 @@ class AwtrixStudio extends utils.Adapter {
 					native: {},
 				},
 			],
+			// typedetector (vis, iot) only knows indicator.maintenance.unreach; info.online stays for existing scripts
+			[
+				`${dev}.info.unreachable`,
+				{
+					type: 'state',
+					common: {
+						name: { en: 'Clock unreachable', de: 'Uhr nicht erreichbar' },
+						type: 'boolean',
+						role: 'indicator.maintenance.unreach',
+						read: true,
+						write: false,
+						def: true,
+					},
+					native: {},
+				},
+			],
 			[
 				`${dev}.info.currentApp`,
 				{
@@ -545,6 +561,7 @@ class AwtrixStudio extends utils.Adapter {
 				const m = clock.manager;
 				const writes = [
 					this.setStateChangedAsync(`${clock.dev}.info.online`, m.online === true, true),
+					this.setStateChangedAsync(`${clock.dev}.info.unreachable`, m.online !== true, true),
 					this.setStateChangedAsync(`${clock.dev}.info.currentApp`, m.currentApp || '', true),
 					this.setStateChangedAsync(`${clock.dev}.info.ip`, m.files.address || '', true),
 					this.setStateChangedAsync(
