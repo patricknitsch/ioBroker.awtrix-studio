@@ -130,6 +130,18 @@ A notification is shown when its state **takes** a value (it was known before an
 
 It is rendered half a second after its state takes the value, so that states written in the same update are there too: the hass adapter, for example, writes an entity's `state` before its attributes, which a template may read.
 
+### Usage in the objects tab
+
+From **admin 8.3.28 with js-controller 8** the objects tab shows where a state is used (edit object → tab **Used in**, column _Used in_ in the object tree). The instance reports the states of its apps, indicators and notifications:
+
+| Shown as                                                                   | Where it comes from                                  |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `App: <name> › Value` / `› Icon` / `› Progress` / `› Segment 2: Value`     | states picked in a simple item                       |
+| `Notification: <name> › Trigger`                                           | the state that triggers a notification               |
+| `App: <name> › Template` (_seen at runtime_)                               | states a template read in its last render on a clock |
+
+All of them are read and trigger a new render. A click on the entry opens the item's object (`awtrix-studio.0.items.<folder>.<name>`). States of templates appear while the item runs on a clock; templates of notifications are only read when they are triggered and are not listed.
+
 ## States
 
 ```

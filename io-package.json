@@ -130,7 +130,8 @@
     ],
     "messagebox": true,
     "supportedMessages": {
-      "help": true
+      "help": true,
+      "stateUsages": true
     }
   },
   "native": {
