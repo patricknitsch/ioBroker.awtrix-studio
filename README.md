@@ -43,6 +43,11 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Admin 8.3.28 / js-controller 8: the objects tab shows where apps, indicators and notifications use a state ("Used in"), including the states a template reads
+
 ### 0.1.0 (2026-12-10)
 
 - (patricknitsch) New state `info.unreachable` for vis and iot, the inverse of `info.online`

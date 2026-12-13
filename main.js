@@ -14,6 +14,7 @@ const utils = require('@iobroker/adapter-core');
 const { ClockManager } = require('./lib/clockManager');
 const { resolveLogin } = require('./lib/credentials');
 const { COMMANDS, HELP } = require('./lib/help');
+const stateUsages = require('./lib/stateUsages');
 const C = require('./lib/constants');
 const { AwtrixNGDriver } = require('./lib/driver');
 const { IconStore } = require('./lib/icons');
@@ -839,6 +840,25 @@ class AwtrixStudio extends utils.Adapter {
 	}
 
 	/**
+	 * The states each app's and indicator's template read in its last render, over all clocks.
+	 *
+	 * @returns {Map<string, Set<string>>} item id → state ids
+	 */
+	templateStateIds() {
+		/** @type {Map<string, Set<string>>} */
+		const out = new Map();
+		for (const clock of this.clocks.values()) {
+			for (const [itemId, app] of clock.manager.apps) {
+				const ids = app.enabled && app.watchedKey ? String(app.watchedKey).split('\n').filter(Boolean) : [];
+				if (ids.length) {
+					out.set(itemId, new Set([...(out.get(itemId) || []), ...ids]));
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
 	 * Commands of the studio tab, and `notify` for scripts:
 	 * sendTo('awtrix-studio.0', 'notify', {clock: '<prefix>', text: 'Hello', ...}).
 	 *
@@ -851,6 +871,12 @@ class AwtrixStudio extends utils.Adapter {
 		let answer;
 		if (obj.command === 'help') {
 			answer = { help: HELP, commands: COMMANDS };
+		} else if (obj.command === 'getStateUsages') {
+			// admin >= 8.3.28 / js-controller 8: objects tab "Used in" (common.supportedMessages.stateUsages)
+			answer = stateUsages.collectStateUsages(
+				{ namespace: this.namespace, items: this.items, templateIds: this.templateStateIds() },
+				obj.message,
+			);
 		} else if (obj.command === 'discover') {
 			const clocks = this.discovered();
 			// `text` is what the settings show (a textSendTo).

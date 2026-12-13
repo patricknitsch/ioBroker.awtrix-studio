@@ -130,6 +130,18 @@ Eine Benachrichtigung erscheint, wenn ihr Datenpunkt einen Wert **annimmt** (er 
 
 Sie wird eine halbe Sekunde nach dem Auslösen berechnet, damit Datenpunkte desselben Updates schon da sind: Der hass-Adapter schreibt zum Beispiel den `state` einer Entität vor ihren Attributen, die ein Template lesen kann.
 
+### Verwendung im Objekte-Tab
+
+Ab **Admin 8.3.28 mit js-controller 8** zeigt der Objekte-Tab, wo ein Datenpunkt verwendet wird (Objekt bearbeiten → Reiter **Verwendung**, im Objektbaum die Spalte _Verwendung_). Die Instanz meldet die Datenpunkte ihrer Apps, Indikatoren und Benachrichtigungen:
+
+| Anzeige                                                                    | Herkunft                                                                     |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `App: <Name> › Wert` / `› Symbol` / `› Fortschritt` / `› Segment 2: Wert`  | im einfachen Modus gewählte Datenpunkte                                      |
+| `Benachrichtigung: <Name> › Auslöser`                                      | der Datenpunkt, der eine Benachrichtigung auslöst                            |
+| `App: <Name> › Vorlage` (_zur Laufzeit gesehen_)                           | Datenpunkte, die eine Vorlage beim letzten Rendern auf einer Uhr gelesen hat |
+
+Alle werden gelesen und lösen ein neues Rendern aus. Ein Klick auf den Eintrag öffnet das Objekt des Elements (`awtrix-studio.0.items.<Ordner>.<Name>`). Datenpunkte von Vorlagen erscheinen, solange das Element auf einer Uhr läuft; Vorlagen von Benachrichtigungen werden nur beim Auslösen gelesen und erscheinen nicht.
+
 ## Datenpunkte
 
 ```
