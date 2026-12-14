@@ -108,7 +108,7 @@
 					"lg": 4,
 					"xl": 4
 				},
-				"mqttCredential": {
+				"mqttCredentialId": {
 					"type": "credential",
 					"label": "Credential",
 					"help": "Select a login (user name and password) kept under System settings → Credentials.",
@@ -273,7 +273,7 @@
 					"lg": 4,
 					"xl": 4
 				},
-				"httpCredential": {
+				"httpCredentialId": {
 					"type": "credential",
 					"label": "Credential",
 					"help": "Select a login (user name and password) kept under System settings → Credentials.",
