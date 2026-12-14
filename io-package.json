@@ -176,7 +176,9 @@
   ],
   "encryptedNative": [
     "password",
-    "httpPassword"
+    "httpPassword",
+    "mqttCredential",
+    "httpCredential"
   ],
   "protectedNative": [
     "password",
