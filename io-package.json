@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "awtrix-studio",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "news": {
+      "0.2.0": {
+        "en": "Admin 8.3.28 / js-controller 8: the objects tab shows where apps, indicators and notifications use a state (\"Used in\"), including the states a template reads\nSettings of the selected ioBroker credential renamed; a selection already made is taken over (refers to #20)\nUpdated the development guidelines for AI agents and removed the outdated Copilot instructions",
+        "de": "Admin 8.3.28/js-controller 8: Der Objekt-Tab zeigt, wo Apps, Indikatoren und Meldungen den Status „Benutzt in“ haben.\nEinstellungen der IOBroker-Zugangsdaten wurden umbenannt; eine Auswahl wird übernommen (siehe #20)\nEntwicklungsrichtlinien für KI-Agenten aktualisiert und veraltete Copilot-Befehle entfernt",
+        "ru": "Admin 8.3.28/js-controller 8: на вкладке «Объекты» показано, где приложения, индикаторы и уведомления используют состояние («Используется в»), включая состояния, прочитанные в шаблоне\nНастройки выбранных учетных данных IOBroker переименованы; уже сделанный выбор сохранен (см. #20)\nОбновлены рекомендации по разработке агентов искусственного интеллекта и удалены устаревшие инструкции Copilot",
+        "pt": "Admin 8.3.28/js-controller 8: a guia Objetos mostra onde apps, indicadores e notificações usam um estado (“Usado em”), incluindo os que o modelo lê\nA configuração da credencial IOBroker foi renomeada; uma seleção já feita é retomada (veja #20)\nAtualizou as diretrizes de desenvolvimento de agentes de IA e removeu as antigas do Copilot",
+        "nl": "Admin 8.3.28/js-controller 8: op het tabblad Objecten wordt weergegeven waar apps, indicatoren en meldingen een status gebruiken („Gebruikt in”), inclusief de staten die in een sjabloon worden gelezen\nDe instellingen van de geselecteerde IOBroker-inloggegevens zijn hernoemd; een reeds gemaakte selectie wordt overgenomen (verwijst naar #20)\nDe ontwikkelingsrichtlijnen voor AI-agenten zijn bijgewerkt en de verouderde Copilot-instructies verwijderd",
+        "fr": "Admin 8.3.28/ js-controller 8 : l'onglet Objets indique l'état des applications, des indicateurs et des notifications (« Utilisé dans »), y compris celui indiqué par un modèle\nLes paramètres du identifiant IObroker sélectionné ont été renommés ; une sélection déjà faite est reprise (référence à #20)\nA mis à jour les directives de développement pour les agents IA et supprimé les anciennes instructions Copilot",
+        "it": "Admin 8.3.28/js-controller 8: la scheda oggetti mostra dove app, indicatori e notifiche usano uno stato («Usato in»), inclusi i modelli\nLe credenziali IOBroker selezionate sono state rinominate; una selezione già fatta (si riferisce a #20)\nAggiornato le linee guida di sviluppo per gli agenti AI e rimosso le vecchie istruzioni Copilot",
+        "es": "Admin 8.3.28/js-controller 8: la pestaña de objetos muestra dónde las aplicaciones, los indicadores y las notificaciones utilizan un estado («usado»), incluidos los estados que lee la plantilla\nSe cambió la configuración de la credencial de IOBroker seleccionada; se pasa a la selección ya hecha (se refiere a #20)\nActualizó las normas de desarrollo de los agentes de IA y eliminó las anticuadas instrucciones de Copilot",
+        "pl": "Administrator 8.3.28/js-controller 8: karta obiektów pokazuje, gdzie aplikacje, wskaźniki i powiadomienia używają stanu („Used in”), w tym stany odczytywane przez szablon\nZmiana nazwy ustawień wybranego uwierzytelnienia ioBroker; przejmuje się już dokonany wybór (odnosi się do #20)\nZaktualizowano wytyczne dotyczące rozwoju agentów AI i usunęły nieaktualne instrukcje Copilot",
+        "uk": "Admin 8.3.28/js-controller 8: вкладка об'єктів показує, де програми, індикатори та сповіщення використовують стан («Використовується в»), включаючи стани, які читає шаблон\nНастройки вибраного облікового запису IObroker перейменовано; вже зроблений вибір перейменовано (посилається на #20)\nОновлено рекомендації щодо розробки агентів AI та видалено застарілі інструкції Copilot",
+        "zh-cn": "管理员 8.3.28/ js-controller 8：对象选项卡显示应用程序、指标和通知使用状态（“使用于”）的位置，包括模板读取的状态\n所选 IOBroker 凭证的设置已重命名；已做出的选择将被接管（参见 #20）\n更新了 AI 代理的开发指南并删除了过时的 Copilot 说明"
+      },
       "0.1.0": {
         "en": "New state `info.unreachable` for vis and iot, the inverse of `info.online`",
         "de": "Neuer Status „info.unreachable“ für Vis und IoT, umgekehrt",
