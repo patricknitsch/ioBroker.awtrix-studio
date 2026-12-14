@@ -140,12 +140,12 @@
     "port": 1883,
     "ssl": false,
     "mqttLoginSource": "manual",
-    "mqttCredential": "",
+    "mqttCredentialId": "",
     "username": "",
     "password": "",
     "ip": "0.0.0.0",
     "httpLoginSource": "manual",
-    "httpCredential": "",
+    "httpCredentialId": "",
     "httpUsername": "",
     "httpPassword": "",
     "clocks": []
@@ -181,7 +181,7 @@
   "protectedNative": [
     "password",
     "httpPassword",
-    "mqttCredential",
-    "httpCredential"
+    "mqttCredentialId",
+    "httpCredentialId"
   ]
 }

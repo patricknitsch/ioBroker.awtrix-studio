@@ -12,7 +12,7 @@
 
 const utils = require('@iobroker/adapter-core');
 const { ClockManager } = require('./lib/clockManager');
-const { resolveLogin } = require('./lib/credentials');
+const { resolveLogin, renameCredentialSettings } = require('./lib/credentials');
 const { COMMANDS, HELP } = require('./lib/help');
 const stateUsages = require('./lib/stateUsages');
 const C = require('./lib/constants');
@@ -114,6 +114,13 @@ class AwtrixStudio extends utils.Adapter {
 		this.cache.images = name => (this.images ? this.images.uri(name) : null);
 
 		// Logins: typed in the settings, or picked from ioBroker's credential storage.
+		try {
+			await renameCredentialSettings(this);
+		} catch (err) {
+			this.log.warn(
+				`Cannot take the selected credential over: ${err instanceof Error ? err.message : String(err)}`,
+			);
+		}
 		const mqttLogin = await this.login('mqtt', 'MQTT login');
 		this.httpLogin = await this.login('http', "clocks' web page");
 
@@ -231,7 +238,7 @@ class AwtrixStudio extends utils.Adapter {
 			adapter: this,
 			api: utils.Credentials,
 			source: config[`${key}LoginSource`],
-			credential: config[`${key}Credential`],
+			credential: config[`${key}CredentialId`],
 			username: key === 'mqtt' ? config.username : config.httpUsername,
 			password: key === 'mqtt' ? config.password : config.httpPassword,
 			what,

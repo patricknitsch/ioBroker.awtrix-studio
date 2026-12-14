@@ -102,7 +102,6 @@ npm run build:tab
 | `src-tab/`                                                                                                  | Source of the state picker of the tab (see [Studio tab build](#studio-tab-build))                                      |
 | `admin/jsonConfig.json`                                                                                     | Instance settings                                                                                                      |
 | `io-package.json`                                                                                           | Adapter metadata, default config                                                                                       |
-| `.iobroker-bot.json`                                                                                        | Repository checker findings that are ignored on purpose (W1074: the credential fields hold ids, not secrets)           |
 
 ## Git and PRs
 
