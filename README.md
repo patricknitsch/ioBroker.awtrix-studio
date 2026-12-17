@@ -43,6 +43,12 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Admin "System health" shows what is wrong in the instance: MQTT not started, no or ignored clocks, template errors and apps a clock refuses
+- (patricknitsch) Admin "Used in" also works while the instance is stopped (the states picked in the items)
+
 ### 0.2.0 (2026-12-14)
 
 - (patricknitsch) Admin 8.3.28 / js-controller 8: the objects tab shows where apps, indicators and notifications use a state ("Used in"), including the states a template reads

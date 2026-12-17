@@ -140,7 +140,7 @@ Ab **Admin 8.3.28 mit js-controller 8** zeigt der Objekte-Tab, wo ein Datenpunkt
 | `Benachrichtigung: <Name> › Auslöser`                                      | der Datenpunkt, der eine Benachrichtigung auslöst                            |
 | `App: <Name> › Vorlage` (_zur Laufzeit gesehen_)                           | Datenpunkte, die eine Vorlage beim letzten Rendern auf einer Uhr gelesen hat |
 
-Alle werden gelesen und lösen ein neues Rendern aus. Ein Klick auf den Eintrag öffnet das Objekt des Elements (`awtrix-studio.0.items.<Ordner>.<Name>`). Datenpunkte von Vorlagen erscheinen, solange das Element auf einer Uhr läuft; Vorlagen von Benachrichtigungen werden nur beim Auslösen gelesen und erscheinen nicht.
+Alle werden gelesen und lösen ein neues Rendern aus. Ein Klick auf den Eintrag öffnet das Objekt des Elements (`awtrix-studio.0.items.<Ordner>.<Name>`). Datenpunkte von Vorlagen erscheinen, solange das Element auf einer Uhr läuft; Vorlagen von Benachrichtigungen werden nur beim Auslösen gelesen und erscheinen nicht. Bei gestoppter Instanz liest js-controller die Liste aus den gespeicherten Elementen (`lib/stateUsagesCollector.js`): Dann erscheinen nur die in den Elementen gewählten Datenpunkte, nicht die von Vorlagen gelesenen.
 
 ## Datenpunkte
 
@@ -167,6 +167,20 @@ Aus einem Skript:
 sendTo('awtrix-studio.0', 'notify', { clock: 'awtrix_1f1b94', text: 'Hallo', icon: '2355', durationMs: 5000 });
 ```
 
+## Systemzustand von Admin
+
+Admin zeigt auf der Seite **Systemzustand**, was in der Installation nicht stimmt. Neben den eigenen Prüfungen (Instanz läuft, `info.connection`, `info.online` der Uhren) fragt er die Instanz (Nachricht `getHealth`, `common.supportedMessages.health`):
+
+| Befund                              | Schwere | Wann                                                                                               |
+| ----------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| MQTT nicht gestartet                | Fehler  | der MQTT-Client oder der eigene Broker ließ sich nicht starten; der Grund steht im Log             |
+| Keine Uhr eingerichtet              | Warnung | in den Einstellungen der Instanz ist keine Uhr eingerichtet                                        |
+| Ignorierte Uhren                    | Warnung | das MQTT-Präfix einer Uhr in den Einstellungen ist ungültig oder doppelt (je Präfix)               |
+| Elemente mit Fehlern in der Vorlage | Warnung | eine aktive App, ein Indikator oder eine Benachrichtigung lässt sich nicht darstellen (je Element) |
+| Uhren, die Apps ablehnen            | Warnung | eine Uhr lehnt ein Element ab, z. B. weil es zu groß ist (je Uhr)                                  |
+
+Ein Befund bleibt, solange der Zustand besteht; ein Klick auf Vorlagenfehler und Ablehnungen öffnet den Studio-Tab. Die Texte gibt es auf Englisch und Deutsch.
+
 ## Log
 
 Auf Stufe info meldet das Log, wann der Adapter sich mit dem Broker verbindet (bzw. sein eigener Broker startet), wann sich eine Uhr mit dem eigenen Broker verbindet oder abgewiesen wird, wann eine Uhr online kommt oder offline geht, ihre Firmware, IP-Adresse und Displaygröße, und Uhren per MQTT, die noch nicht eingerichtet sind.
@@ -178,6 +192,8 @@ Die Instanz beantwortet die Nachricht `help` mit einer Beschreibung ihrer Nachri
 ```js
 sendTo('awtrix-studio.0', 'help', {}, answer => console.log(answer.help));
 ```
+
+Die Liste `commands` der Antwort enthält auch `getHealth` (siehe [Systemzustand von Admin](#systemzustand-von-admin)) und `getStateUsages`; beide lesen nur.
 
 ## Icons
 

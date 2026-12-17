@@ -83,3 +83,53 @@ describe('main – clock info states', () => {
 		expect(states['clock1.info.unreachable']).to.deep.equal({ val: true, ack: true });
 	});
 });
+
+describe('main – getHealth', () => {
+	let adapter;
+	let answers;
+
+	beforeEach(() => {
+		adapter = loadAdapter()({});
+		answers = [];
+		adapter.sendTo = (_to, _command, answer) => answers.push(answer);
+	});
+
+	/**
+	 * @param {string} title clock title
+	 * @param {object[]} apps live apps
+	 * @param {object[]} [rules] notification rules
+	 * @returns {object} a clock as main.js keeps it
+	 */
+	const clock = (title, apps, rules = []) => ({
+		title,
+		manager: { apps: new Map(apps.map((a, i) => [i, a])), notifications: new Map(rules.map((r, i) => [i, r])) },
+	});
+
+	it('reports a missing clock and what the clocks run', async () => {
+		await adapter.onMessage({ command: 'getHealth', message: {}, from: 'admin', callback: { id: 1 } });
+		expect(answers.pop().map(f => f.check)).to.deep.equal(['noClock']);
+
+		const failing = { name: 'power', enabled: true, lastError: 'x is not defined', clockError: null };
+		adapter.clocks.set(
+			'kitchen',
+			clock('Kitchen', [failing, { name: 'off', enabled: false, lastError: 'ignored', clockError: 'too large' }]),
+		);
+		adapter.clocks.set(
+			'office',
+			clock(
+				'Office',
+				[{ ...failing }],
+				[{ name: 'door', enabled: true, error: null, clockError: 'payload too large' }],
+			),
+		);
+		adapter.health.ignoredPrefixes.push('bad prefix');
+		await adapter.onMessage({ command: 'getHealth', message: {}, from: 'admin', callback: { id: 1 } });
+		const findings = answers.pop();
+		expect(findings.map(f => [f.check, f.subject])).to.deep.equal([
+			['clockIgnored', 'bad prefix'],
+			['templateError', 'power'],
+			['clockRefused', 'Office'],
+		]);
+		expect(findings[1].message.en).to.include('Kitchen, Office');
+	});
+});
