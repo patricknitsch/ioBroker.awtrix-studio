@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "awtrix-studio",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "news": {
+      "0.3.0": {
+        "en": "Admin \"System health\" shows what is wrong in the instance: MQTT not started, no or ignored clocks, template errors and apps a clock refuses\nAdmin \"Used in\" also works while the instance is stopped (the states picked in the items)",
+        "de": "Admin „Systemstatus“ zeigt, was falsch ist: MQTT nicht gestartet, keine oder ignorierte Uhren, Template-Fehler und Apps\nAdmin „Used in“ gilt auch bei gestoppter Instanz (in den ausgewählten Staaten)",
+        "ru": "Администратор «Состояние системы» показывает, что в данном случае не так: MQTT не запущен, часы отсутствуют или проигнорированы, ошибки в шаблонах и приложения, которые часы отказывают\nФункция Admin «Используется в» также работает, когда экземпляр остановлен (состояния, выбранные в элементах)",
+        "pt": "Admin “System health” mostra o que há de errado na instância: MQTT não iniciado, sem ou ignorado, erros de modelo e apps recusados\nAdmin “Usado em” também funciona quando a instância é parada (os estados dos itens)",
+        "nl": "De „Systeemstatus” van de beheerder laat zien wat er mis is in het geval: MQTT is niet gestart, geen of genegeerde klokken, sjabloonfouten en apps die een klok weigert\nAdmin „Gebruikt in” werkt ook als de instance is gestopt (de staten die zijn geselecteerd in de items)",
+        "fr": "L' « état du système » de l'administrateur indique ce qui ne va pas : MQTT n'a pas démarré, horloges nulles ou ignorées, erreurs de modèle et applications refusées\nAdmin « Used in » fonctionne aussi à l'arrêt de l'instance (états choisis dans les objets)",
+        "it": "L'amministratore «Stato del sistema» mostra cosa non va: MQTT non avviato, orologi no o ignorati, errori nei template e app rifiutate\nAdmin «Usato in» funziona anche se l'istanza è ferma (gli stati indicati)",
+        "es": "El administrador «Estado del sistema» muestra lo que pasa en la instancia: MQTT no se inicia, no hay relojes o se ignora, errores de plantilla y aplicaciones que un reloj rechaza\nAdmin «Usado en» también funciona con la instancia parada (los estados elegidos en los artículos)",
+        "pl": "Administrator „Stan systemu” pokazuje, co jest nie tak w wystąpieniu: MQTT nie uruchomiono, brak lub zignorowano zegary, błędy szablonów i aplikacje, których zegar odmawia\nAdministrator „Used in” działa również, gdy instancja jest zatrzymana (stany wybrane w elementach)",
+        "uk": "Адміністратор «Здоров'я системи» показує, що не так у екземплярі: MQTT не запущено, немає або ігнорується годинник, помилки шаблону та програми, які годинник відмовляє\nАдміністратор «Використовується в» також працює під час зупинки екземпляра (стани, вибрані в елементах)",
+        "zh-cn": "管理员 “系统运行状况” 显示了实例中的错误：MQTT 未启动、没有时钟或忽略了时钟、模板错误以及应用程序时钟被拒绝\n当实例停止时（项目中选取的状态）管理员 “使用于” 也能正常工作"
+      },
       "0.2.0": {
         "en": "Admin 8.3.28 / js-controller 8: the objects tab shows where apps, indicators and notifications use a state (\"Used in\"), including the states a template reads\nSettings of the selected ioBroker credential renamed; a selection already made is taken over (refers to #20)\nUpdated the development guidelines for AI agents and removed the outdated Copilot instructions",
         "de": "Admin 8.3.28/js-controller 8: Der Objekt-Tab zeigt, wo Apps, Indikatoren und Meldungen den Status „Benutzt in“ haben.\nEinstellungen der IOBroker-Zugangsdaten wurden umbenannt; eine Auswahl wird übernommen (siehe #20)\nEntwicklungsrichtlinien für KI-Agenten aktualisiert und veraltete Copilot-Befehle entfernt",

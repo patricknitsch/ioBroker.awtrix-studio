@@ -43,8 +43,7 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.3.0 (2026-12-17)
 
 - (patricknitsch) Admin "System health" shows what is wrong in the instance: MQTT not started, no or ignored clocks, template errors and apps a clock refuses
 - (patricknitsch) Admin "Used in" also works while the instance is stopped (the states picked in the items)
