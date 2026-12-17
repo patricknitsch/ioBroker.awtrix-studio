@@ -140,7 +140,7 @@ From **admin 8.3.28 with js-controller 8** the objects tab shows where a state i
 | `Notification: <name> › Trigger`                                           | the state that triggers a notification               |
 | `App: <name> › Template` (_seen at runtime_)                               | states a template read in its last render on a clock |
 
-All of them are read and trigger a new render. A click on the entry opens the item's object (`awtrix-studio.0.items.<folder>.<name>`). States of templates appear while the item runs on a clock; templates of notifications are only read when they are triggered and are not listed.
+All of them are read and trigger a new render. A click on the entry opens the item's object (`awtrix-studio.0.items.<folder>.<name>`). States of templates appear while the item runs on a clock; templates of notifications are only read when they are triggered and are not listed. While the instance is stopped, js-controller reads the list from the stored items (`lib/stateUsagesCollector.js`): then only the states picked in the items appear, not those read by templates.
 
 ## States
 
@@ -167,6 +167,20 @@ From a script:
 sendTo('awtrix-studio.0', 'notify', { clock: 'awtrix_1f1b94', text: 'Hello', icon: '2355', durationMs: 5000 });
 ```
 
+## System health of admin
+
+Admin shows on its page **System health** what is wrong in the installation. Besides its own checks (instance running, `info.connection`, `info.online` of the clocks) it asks the instance (message `getHealth`, `common.supportedMessages.health`):
+
+| Finding                    | Severity | When                                                                             |
+| -------------------------- | -------- | -------------------------------------------------------------------------------- |
+| MQTT not started           | error    | the MQTT client or the own broker could not be started; the reason is in the log |
+| No clock set up            | warning  | no clock is set up in the instance settings                                      |
+| Clocks ignored             | warning  | the MQTT prefix of a clock in the settings is invalid or used twice (per prefix) |
+| Items with template errors | warning  | an enabled app, indicator or notification cannot be rendered (per item)          |
+| Clocks refusing apps       | warning  | a clock refuses an item, e.g. because it is too large (per clock)                |
+
+A finding stays as long as the condition is true; a click on template errors and refusals opens the studio tab. The texts are in English and German.
+
 ## Log
 
 At the level info the log tells when the adapter connects to the broker (or its own broker starts), when a clock connects to the own broker or is refused, when a clock comes online or goes offline, its firmware, IP address and screen size, and clocks seen on MQTT that are not set up.
@@ -178,6 +192,8 @@ The instance answers the message `help` with a description of its messages and s
 ```js
 sendTo('awtrix-studio.0', 'help', {}, answer => console.log(answer.help));
 ```
+
+The list `commands` of the answer also contains `getHealth` (see [System health of admin](#system-health-of-admin)) and `getStateUsages`; both only read.
 
 ## Icons
 

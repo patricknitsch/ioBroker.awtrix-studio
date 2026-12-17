@@ -15,6 +15,7 @@ const { ClockManager } = require('./lib/clockManager');
 const { resolveLogin, renameCredentialSettings } = require('./lib/credentials');
 const { COMMANDS, HELP } = require('./lib/help');
 const stateUsages = require('./lib/stateUsages');
+const health = require('./lib/health');
 const C = require('./lib/constants');
 const { AwtrixNGDriver } = require('./lib/driver');
 const { IconStore } = require('./lib/icons');
@@ -62,6 +63,12 @@ class AwtrixStudio extends utils.Adapter {
 		this.seen = new Map();
 		/** @type {Set<string>} */
 		this.configuredPrefixes = new Set();
+		/**
+		 * What only the instance knows is wrong, for admin's system health (lib/health.js).
+		 *
+		 * @type {{mqttStartFailed: boolean, ignoredPrefixes: string[]}}
+		 */
+		this.health = { mqttStartFailed: false, ignoredPrefixes: [] };
 		this.unloading = false;
 		/** @type {(() => Promise<void>)[]} */
 		this.credentialUnsubscribers = [];
@@ -192,6 +199,7 @@ class AwtrixStudio extends utils.Adapter {
 			}
 			if (!PREFIX_RE.test(prefix) || prefix.includes('//') || prefix.endsWith('/')) {
 				this.log.warn(`Ignoring the clock with the invalid MQTT prefix "${prefix}"`);
+				this.health.ignoredPrefixes.push(prefix);
 				continue;
 			}
 			const dev = clockId(prefix);
@@ -199,10 +207,12 @@ class AwtrixStudio extends utils.Adapter {
 				this.log.warn(
 					`Ignoring the clock with the MQTT prefix "${prefix}": its objects would clash with "${dev}"`,
 				);
+				this.health.ignoredPrefixes.push(prefix);
 				continue;
 			}
 			if (seen.has(dev)) {
 				this.log.warn(`Ignoring the second clock with the MQTT prefix "${prefix}"`);
+				this.health.ignoredPrefixes.push(prefix);
 				continue;
 			}
 			seen.add(dev);
@@ -221,7 +231,55 @@ class AwtrixStudio extends utils.Adapter {
 			await this.transport.start();
 		} catch (err) {
 			this.log.error(`Cannot start MQTT: ${err instanceof Error ? err.message : String(err)}`);
+			this.health.mqttStartFailed = true;
 		}
+	}
+
+	/**
+	 * What the instance knows is wrong now, for the answer to getHealth.
+	 *
+	 * @returns {import('./lib/health').HealthStatus} the status
+	 */
+	healthStatus() {
+		/** @type {Map<string, {name: string, clocks: string[], error: string}>} */
+		const templateErrors = new Map();
+		/** @type {{clock: string, items: {name: string, error: string}[]}[]} */
+		const refusals = [];
+		for (const clock of this.clocks.values()) {
+			/** @type {{name: string, error: string}[]} */
+			const refused = [];
+			const running = [
+				...[...clock.manager.apps.values()].map(app => ({ app, error: app.lastError })),
+				...[...clock.manager.notifications.values()].map(rule => ({ app: rule, error: rule.error })),
+			];
+			for (const { app, error } of running) {
+				if (!app.enabled) {
+					continue;
+				}
+				if (error) {
+					// the same item fails alike on every clock: one finding per item
+					const entry = templateErrors.get(app.name);
+					if (entry) {
+						entry.clocks.push(clock.title);
+					} else {
+						templateErrors.set(app.name, { name: app.name, clocks: [clock.title], error });
+					}
+				}
+				if (app.clockError) {
+					refused.push({ name: app.name, error: app.clockError });
+				}
+			}
+			if (refused.length) {
+				refusals.push({ clock: clock.title, items: refused });
+			}
+		}
+		return {
+			mqttStartFailed: this.health.mqttStartFailed,
+			noClock: this.clocks.size === 0,
+			ignoredPrefixes: this.health.ignoredPrefixes,
+			templateErrors: [...templateErrors.values()],
+			refusals,
+		};
 	}
 
 	/**
@@ -878,6 +936,9 @@ class AwtrixStudio extends utils.Adapter {
 		let answer;
 		if (obj.command === 'help') {
 			answer = { help: HELP, commands: COMMANDS };
+		} else if (obj.command === 'getHealth') {
+			// admin's system health (common.supportedMessages.health)
+			answer = health.collectHealth(this.healthStatus());
 		} else if (obj.command === 'getStateUsages') {
 			// admin >= 8.3.28 / js-controller 8: objects tab "Used in" (common.supportedMessages.stateUsages)
 			answer = stateUsages.collectStateUsages(
