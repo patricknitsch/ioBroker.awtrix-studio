@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3",
-    "aedes": "^1.2.0",
+    "aedes": "^2.1.0",
     "jpeg-js": "^0.4.4",
     "mqtt": "^5.17.0",
     "omggif": "^1.0.10",
