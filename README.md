@@ -45,7 +45,7 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 -->
 ### **WORK IN PROGRESS**
 
-- (patricknitsch) js-controller 7.0.7 or newer is required
+- (patricknitsch) js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, "Used in", help for AI agents)
 
 ### 0.3.0 (2026-12-17)
 
