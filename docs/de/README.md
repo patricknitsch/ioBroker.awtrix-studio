@@ -4,7 +4,7 @@ Apps, Indikatoren und Benachrichtigungen für Uhren mit [AWTRIX NG](https://blue
 
 ## Voraussetzungen
 
-- js-controller 6.0.11 oder neuer, Admin 7.9.0 oder neuer, Node.js 22 oder neuer
+- js-controller 7.0.7 oder neuer, Admin 7.9.0 oder neuer, Node.js 22 oder neuer
 - Eine Uhr mit **AWTRIX NG** (Ulanzi TC001 oder TC002 mit NG geflasht, oder Eigenbau), MQTT auf ihrer Webseite eingeschaltet (**System → MQTT**)
 - Ein MQTT-Broker, den die Uhr schon nutzt – oder keiner: Der Adapter kann selbst Broker sein
 
