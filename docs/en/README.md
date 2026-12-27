@@ -4,7 +4,7 @@ Apps, indicators and notifications for clocks running [AWTRIX NG](https://bluefo
 
 ## Requirements
 
-- js-controller 6.0.11 or newer, admin 7.9.0 or newer, Node.js 22 or newer
+- js-controller 7.0.7 or newer, admin 7.9.0 or newer, Node.js 22 or newer
 - A clock running **AWTRIX NG** (Ulanzi TC001 or TC002 flashed with NG, or a DIY clock), with MQTT switched on in its web page (**System → MQTT**)
 - Either an MQTT broker the clock already uses, or none: the adapter can be the broker
 

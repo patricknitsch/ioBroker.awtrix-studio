@@ -43,6 +43,10 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) js-controller 7.0.7 or newer is required
+
 ### 0.3.0 (2026-12-17)
 
 - (patricknitsch) Admin "System health" shows what is wrong in the instance: MQTT not started, no or ignored clocks, template errors and apps a clock refuses
