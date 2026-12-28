@@ -52,7 +52,7 @@ class AwtrixStudio extends utils.Adapter {
 		this.transport = null;
 		this.cache = null;
 		this.icons = null;
-		/** @type {import('./lib/imageStore').ImageStore|null} */
+		/** @type {InstanceType<typeof import('./lib/imageStore').ImageStore>|null} */
 		this.images = null;
 		this.api = null;
 		this.store = new ItemStore(this);
@@ -80,7 +80,7 @@ class AwtrixStudio extends utils.Adapter {
 		this.on('unload', this.onUnload.bind(this));
 	}
 
-	/** @returns {import('./lib/clockManager').ClockManager['timers']} the adapter's timers */
+	/** @returns {InstanceType<typeof import('./lib/clockManager').ClockManager>['timers']} the adapter's timers */
 	get timers() {
 		return {
 			setTimeout: (cb, ms) => this.setTimeout(cb, ms),
@@ -170,7 +170,7 @@ class AwtrixStudio extends utils.Adapter {
 			cache: this.cache,
 			backend,
 			icons: this.icons,
-			images: /** @type {import('./lib/imageStore').ImageStore} */ (this.images),
+			images: /** @type {InstanceType<typeof import('./lib/imageStore').ImageStore>} */ (this.images),
 			imagesChanged: () => this.imagesChanged(),
 			log: this.log,
 			timers: this.timers,
@@ -411,9 +411,9 @@ class AwtrixStudio extends utils.Adapter {
 
 		const manager = new ClockManager({
 			driver: new AwtrixNGDriver(prefix),
-			transport: /** @type {MqttTransport} */ (this.transport),
-			icons: /** @type {IconStore} */ (this.icons),
-			cache: /** @type {StateCache} */ (this.cache),
+			transport: /** @type {InstanceType<typeof MqttTransport>} */ (this.transport),
+			icons: /** @type {InstanceType<typeof IconStore>} */ (this.icons),
+			cache: /** @type {InstanceType<typeof StateCache>} */ (this.cache),
 			timers: this.timers,
 			log: this.log,
 			name: title,
