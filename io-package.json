@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "awtrix-studio",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "news": {
+      "0.4.0": {
+        "en": "js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, \"Used in\", help for AI agents)\nThe automatic tests before every release now include the unit tests on Linux, Windows and macOS\nThe development tools were updated (TypeScript 7), no change for users\nUpdate Dependencies",
+        "de": "JS-Controller 8.0.2 und Admin 8.4.0 oder neuer sind nötig, damit alle Funktionen funktionieren (Systemstatus, Hilfe für KI-Agenten)\nZu den automatischen Tests vor jeder Version gehören nun Unit-Tests für Linux, Windows und macOS\nDie Entwicklungstools wurden aktualisiert (TypeScript 7), keine Änderung\nAbhängigkeiten updaten",
+        "ru": "Требуются js-controller 8.0.2 и admin 8.4.0 или новее, чтобы все функции работали (состояние системы, «Используется в», помощь агентам искусственного интеллекта)\nАвтоматические тесты перед каждым релизом теперь включают модульные тесты в Linux, Windows и macOS\nИнструменты разработки были обновлены (TypeScript 7), без изменений для пользователей\nОбновить зависимости",
+        "pt": "O js-controller 8.0.2 e o admin 8.4.0 ou mais recentes funcionam (saúde do sistema, “Usado em”, ajuda para agentes de IA)\nOs testes automáticos antes de cada versão incluem testes unitários em Linux, Windows e macOS\nAs ferramentas foram atualizadas (TypeScript 7), sem mudanças\nAtualizar dependências",
+        "nl": "js-controller 8.0.2 en admin 8.4.0 of nieuwer zijn vereist om alle functies te laten werken (systeemstatus, „Gebruikt in”, hulp voor AI-agenten)\nDe automatische tests vóór elke release omvatten nu ook de unit-tests op Linux, Windows en MacOS\nDe ontwikkeltools zijn bijgewerkt (TypeScript 7), geen wijzigingen voor gebruikers\nAfhankelijkheden bijwerken",
+        "fr": "js-controller 8.0.2 et admin 8.4.0 ou version ultérieure sont requis pour que toutes les fonctions fonctionnent (état du système, aide aux agents IA)\nLes tests automatiques avant chaque sortie incluent les tests unitaires sur Linux, Windows et macOS\nLes outils de développement ont été mis à jour (TypeScript 7), rien à voir\nMettre à jour les dépendances",
+        "it": "js-controller 8.0.2 e admin 8.4.0 o successivi per tutte le funzioni (integrità del sistema, «Usato in», aiuto per agenti AI)\nI test automatici prima di ogni release ora includono i test unitari su Linux, Windows e macOS\nGli strumenti di sviluppo sono aggiornati (TypeScript 7)\nAggiorna dipendenze",
+        "es": "Se necesitan js-controller 8.0.2 y admin 8.4.0 o superior para que todas las funciones funcionen (estado del sistema, «usado en», ayuda a los agentes de IA)\nLas pruebas automáticas antes de cada lanzamiento incluyen ahora las pruebas unitarias en Linux, Windows y macOS\nSe actualizaron las herramientas de desarrollo (TypeScript 7), sin cambios\nActualizar dependencias",
+        "pl": "Wymagane są js-controller 8.0.2 i admin 8.4.0 lub nowsze, aby wszystkie funkcje działały (kondycja systemu, „Używane w”, pomoc dla agentów AI)\nAutomatyczne testy przed każdą wersją obejmują teraz testy jednostkowe w systemach Linux, Windows i macOS\nNarzędzia programistyczne zostały zaktualizowane (TypeScript 7), bez zmian dla użytkowników\nZależności aktualizacji",
+        "uk": "Потрібні js-контролер 8.0.2 та admin 8.4.0 або новіші версії, щоб всі функції працювали (стан системи, «Використовується в», допомога агентам AI)\nАвтоматичні тести перед кожним випуском тепер включають тести одиниць на Linux, Windows та macOS\nІнструменти розробки були оновлені (TypeScript 7), жодних змін для користувачів\nОновити залежності",
+        "zh-cn": "需要 js-controller 8.0.2 和管理员 8.4.0 或更高版本，这样所有功能才能正常工作（系统运行状况，“用于”，AI 代理的帮助）\n现在，每次发布前的自动测试都包括在 Linux、Windows 和 macOS 上进行的单元测试\n开发工具已更新（TypeScript 7），对用户没有变化\n更新依赖关系"
+      },
       "0.3.0": {
         "en": "Admin \"System health\" shows what is wrong in the instance: MQTT not started, no or ignored clocks, template errors and apps a clock refuses\nAdmin \"Used in\" also works while the instance is stopped (the states picked in the items)",
         "de": "Admin „Systemstatus“ zeigt, was falsch ist: MQTT nicht gestartet, keine oder ignorierte Uhren, Template-Fehler und Apps\nAdmin „Used in“ gilt auch bei gestoppter Instanz (in den ausgewählten Staaten)",
