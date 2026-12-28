@@ -41,12 +41,11 @@
     "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
     "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/dev-server": "^0.9.1",
-    "@iobroker/eslint-config": "^2.3.4",
+    "@iobroker/ox-config": "^0.1.0",
     "@iobroker/testing": "^6.3.5",
     "@tsconfig/node22": "^22.0.8",
     "@types/iobroker": "npm:@iobroker/types@^7.2.5",
-    "@types/node": "^22.20.8",
-    "typescript": "~5.9.3"
+    "@types/node": "^22.20.8"
   },
   "main": "main.js",
   "files": [
@@ -67,7 +66,8 @@
     "test": "npm run test:js && npm run test:package",
     "check": "tsc --noEmit -p tsconfig.check.json",
     "build:tab": "cd src-tab && npm ci && npm run build",
-    "lint": "eslint -c eslint.config.mjs .",
+    "lint": "oxlint && oxfmt --check",
+    "format": "oxfmt",
     "translate": "translate-adapter",
     "release": "release-script",
     "dev-server": "dev-server"
