@@ -1,0 +1,48 @@
+{
+	"$schema": "https://raw.githubusercontent.com/ioBroker/web-components/main/schemas/manifest.json",
+	"manifestVersion": 1,
+	"tag": "awtrix-studio-display",
+	"name": {
+		"en": "AWTRIX display",
+		"de": "AWTRIX-Display"
+	},
+	"description": {
+		"en": "What an AWTRIX NG clock shows right now, in the proportions of its display",
+		"de": "Was eine AWTRIX-NG-Uhr gerade anzeigt, im Seitenverhältnis ihres Displays"
+	},
+	"icon": "awtrix-studio-display.svg",
+	"module": "awtrix-studio-display.js",
+	"size": {
+		"width": 448,
+		"height": 112,
+		"autoHeight": true
+	},
+	"settings": {
+		"type": "panel",
+		"items": {
+			"instance": {
+				"type": "instance",
+				"adapter": "awtrix-studio",
+				"label": {
+					"en": "Instance",
+					"de": "Instanz"
+				},
+				"default": "awtrix-studio.0"
+			},
+			"clock": {
+				"type": "selectSendTo",
+				"command": "getDisplays",
+				"instance": "${data.instance}",
+				"alsoDependsOn": ["instance"],
+				"label": {
+					"en": "Clock",
+					"de": "Uhr"
+				},
+				"help": {
+					"en": "Empty: the first clock of the instance",
+					"de": "Leer: die erste Uhr der Instanz"
+				}
+			}
+		}
+	}
+}

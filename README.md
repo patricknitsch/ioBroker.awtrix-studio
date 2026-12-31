@@ -27,6 +27,7 @@ This adapter is a port of [Awtrix Studio for Home Assistant](https://github.com/
 - **Indicators**: the three colored lights, lit in a state or colored along a gradient.
 - **Notifications**: a message when a state takes a value, taken off again when it leaves it.
 - **LaMetric icons** without uploading anything to the clock; animated icons are stored on the clock automatically.
+- **The clock's display elsewhere**: on the cards of the device manager, and as a web component for vis-2 and other visualizations, in the proportions of the clock's display.
 - **Order of the apps**, **export and import** (also of files from Awtrix Studio for Home Assistant: their simple apps work after picking ioBroker states).
 - Apps are published only when what they show changes, and nothing is written to the history.
 
@@ -43,6 +44,10 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) The current display of a clock can be shown in the device manager and, as the web component "AWTRIX display", in visualizations such as vis-2; its size follows the display of the clock
+
 ### 0.4.0 (2026-12-28)
 
 - (patricknitsch) js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, "Used in", help for AI agents)

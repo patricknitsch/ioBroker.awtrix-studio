@@ -142,6 +142,22 @@ From **admin 8.3.28 with js-controller 8** the objects tab shows where a state i
 
 All of them are read and trigger a new render. A click on the entry opens the item's object (`awtrix-studio.0.items.<folder>.<name>`). States of templates appear while the item runs on a clock; templates of notifications are only read when they are triggered and are not listed. While the instance is stopped, js-controller reads the list from the stored items (`lib/stateUsagesCollector.js`): then only the states picked in the items appear, not those read by templates.
 
+## The display in the device manager and in visualizations
+
+What a clock shows right now can also be seen outside the studio tab, updated about once a second. The picture always has the proportions of the clock's display (32 × 8, 52 × 16, 64 × 8 …); until the clock reports its size, it is 32 × 8.
+
+- **Device manager**: every clock set up is a card with its name, MQTT prefix, display size, connection and display.
+- **Web component "AWTRIX display"** (`awtrix-studio-display`): for interfaces that show ioBroker web components, e.g. vis-2, devices and aura.
+
+| Setting | Meaning |
+|---|---|
+| Instance | the instance of the adapter (default `awtrix-studio.0`) |
+| Clock | the clock shown; empty: the first clock of the instance |
+
+The display fills the width or the height of the widget, whichever is reached first. If the interface can let the widget grow with its content, its height follows the display. A clock that cannot be reached is dimmed, with a note.
+
+The clock is only asked for its picture while someone looks at it; nothing is written to states.
+
 ## States
 
 ```

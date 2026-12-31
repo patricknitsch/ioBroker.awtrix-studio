@@ -13,6 +13,7 @@
 const utils = require('@iobroker/adapter-core');
 const { ClockManager } = require('./lib/clockManager');
 const { resolveLogin, renameCredentialSettings } = require('./lib/credentials');
+const { ClockDeviceManagement } = require('./lib/deviceManagement');
 const { COMMANDS, HELP } = require('./lib/help');
 const stateUsages = require('./lib/stateUsages');
 const health = require('./lib/health');
@@ -74,6 +75,8 @@ class AwtrixStudio extends utils.Adapter {
 		this.credentialUnsubscribers = [];
 		/** @type {import('./lib/credentials').Login} */
 		this.httpLogin = { username: '', password: '', credentialId: null };
+		/** The cards of the device manager; it answers the messages `dm:*` itself. */
+		this.deviceManagement = new ClockDeviceManagement(this, () => this.clocks.values());
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
 		this.on('message', this.onMessage.bind(this));
@@ -933,6 +936,10 @@ class AwtrixStudio extends utils.Adapter {
 		if (!obj || typeof obj !== 'object' || !obj.command) {
 			return;
 		}
+		if (obj.command.startsWith('dm:')) {
+			// the device manager: lib/deviceManagement.js answers
+			return;
+		}
 		let answer;
 		if (obj.command === 'help') {
 			answer = { help: HELP, commands: COMMANDS };
@@ -945,6 +952,9 @@ class AwtrixStudio extends utils.Adapter {
 				{ namespace: this.namespace, items: this.items, templateIds: this.templateStateIds() },
 				obj.message,
 			);
+		} else if (obj.command === 'getDisplays') {
+			// the options of the web component's setting "clock" (a selectSendTo)
+			answer = [...this.clocks.values()].map(({ dev, title }) => ({ value: dev, label: title }));
 		} else if (obj.command === 'discover') {
 			const clocks = this.discovered();
 			// `text` is what the settings show (a textSendTo).
