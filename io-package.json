@@ -171,8 +171,12 @@
     "supportedMessages": {
       "help": true,
       "health": true,
-      "stateUsages": true
+      "stateUsages": true,
+      "deviceManager": true
     },
+    "webComponents": [
+      "webcomponents/awtrix-studio-display.json"
+    ],
     "stateUsagesCollector": "lib/stateUsagesCollector.js"
   },
   "native": {

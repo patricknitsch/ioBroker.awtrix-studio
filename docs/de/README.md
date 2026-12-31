@@ -142,6 +142,22 @@ Ab **Admin 8.3.28 mit js-controller 8** zeigt der Objekte-Tab, wo ein Datenpunkt
 
 Alle werden gelesen und lösen ein neues Rendern aus. Ein Klick auf den Eintrag öffnet das Objekt des Elements (`awtrix-studio.0.items.<Ordner>.<Name>`). Datenpunkte von Vorlagen erscheinen, solange das Element auf einer Uhr läuft; Vorlagen von Benachrichtigungen werden nur beim Auslösen gelesen und erscheinen nicht. Bei gestoppter Instanz liest js-controller die Liste aus den gespeicherten Elementen (`lib/stateUsagesCollector.js`): Dann erscheinen nur die in den Elementen gewählten Datenpunkte, nicht die von Vorlagen gelesenen.
 
+## Display im Device Manager und in Visualisierungen
+
+Was eine Uhr gerade anzeigt, ist auch außerhalb des Studio-Tabs zu sehen, etwa einmal pro Sekunde aktualisiert. Das Bild hat immer das Seitenverhältnis des Displays der Uhr (32 × 8, 52 × 16, 64 × 8 …); bis die Uhr ihre Größe meldet, gilt 32 × 8.
+
+- **Device Manager**: Jede eingerichtete Uhr ist eine Karte mit Name, MQTT-Präfix, Displaygröße, Verbindung und ihrem Display.
+- **Web Component „AWTRIX-Display“** (`awtrix-studio-display`): für Oberflächen, die ioBroker-Web-Components anzeigen, z. B. vis-2, devices und aura.
+
+| Einstellung | Bedeutung |
+|---|---|
+| Instanz | die Instanz des Adapters (Standard `awtrix-studio.0`) |
+| Uhr | die angezeigte Uhr; leer: die erste Uhr der Instanz |
+
+Das Display füllt die Breite oder Höhe des Widgets, je nachdem, was zuerst erreicht ist. Kann die Oberfläche das Widget mit dem Inhalt wachsen lassen, richtet sich die Höhe nach dem Display. Eine nicht erreichbare Uhr wird abgedunkelt mit einem Hinweis angezeigt.
+
+Die Uhr wird nur nach ihrem Bild gefragt, solange es jemand ansieht; es wird nicht in Datenpunkte geschrieben.
+
 ## Datenpunkte
 
 ```
