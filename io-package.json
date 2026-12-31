@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "awtrix-studio",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "news": {
+      "0.4.1": {
+        "en": "The current display of a clock can be shown in the device manager and, as the web component \"AWTRIX display\", in visualizations such as vis-2; its size follows the display of the clock",
+        "de": "Die aktuelle Anzeige einer Uhr kann im Gerätemanager und als Web-Komponente „AWTRIX Display“ in Visualisierungen wie Vis-2 angezeigt werden; ihre Größe folgt der Anzeige der Uhr",
+        "ru": "Текущее отображение часов можно отображать в диспетчере устройств и, в виде веб-компонента «AWTRIX display», в таких визуализациях, как vis-2; его размер соответствует размеру дисплея часов",
+        "pt": "A exibição atual de um relógio pode ser exibida no gerenciador de dispositivos e, como o componente web “AWTRIX display”, em visualizações como vis-2; seu tamanho segue o do relógio",
+        "nl": "De huidige weergave van een klok kan worden weergegeven in de apparaatbeheerder en, als webcomponent „AWTRIX-display”, in visualisaties zoals vis-2; de grootte volgt de weergave van de klok",
+        "fr": "L'affichage actuel d'une horloge peut être affiché dans le gestionnaire de périphériques et, en tant que composant Web « écran AWTRIX », dans des visualisations telles que Vis-2 ; sa taille suit celle de l'horloge",
+        "it": "L'attuale display di un orologio può essere mostrato in Gestione dispositivi e, come componente web «AWTRIX display», in vis-2; le sue dimensioni seguono l'orologio",
+        "es": "La pantalla actual de un reloj puede mostrarse en el gestor de dispositivos y, como «pantalla AWTRIX» del componente web, en visualizaciones como la vis-2; su tamaño sigue a la pantalla del reloj",
+        "pl": "Bieżący wyświetlacz zegara może być wyświetlany w menedżerze urządzeń oraz, jako komponent internetowy „wyświetlacz AWTRIX”, w wizualizacjach takich jak vis-2; jego rozmiar jest zgodny z wyświetlaniem zegara",
+        "uk": "Поточний дисплей годинника може відображатися в диспетчері пристроїв і, як веб-компонент «AWTRIX display», у візуалізаціях, таких як vis-2; його розмір відповідає відображенню годинника",
+        "zh-cn": "时钟的当前显示可以显示在设备管理器中，也可以作为 Web 组件 “AWTRIX 显示屏” 显示在 vis-2 等可视化中；它的大小跟随时钟的显示"
+      },
       "0.4.0": {
         "en": "js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, \"Used in\", help for AI agents)\nThe automatic tests before every release now include the unit tests on Linux, Windows and macOS\nThe development tools were updated (TypeScript 7), no change for users\nUpdate Dependencies",
         "de": "JS-Controller 8.0.2 und Admin 8.4.0 oder neuer sind nötig, damit alle Funktionen funktionieren (Systemstatus, Hilfe für KI-Agenten)\nZu den automatischen Tests vor jeder Version gehören nun Unit-Tests für Linux, Windows und macOS\nDie Entwicklungstools wurden aktualisiert (TypeScript 7), keine Änderung\nAbhängigkeiten updaten",

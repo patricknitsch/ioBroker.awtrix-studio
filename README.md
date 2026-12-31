@@ -44,7 +44,7 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.1 (2026-12-31)
 
 - (patricknitsch) The current display of a clock can be shown in the device manager and, as the web component "AWTRIX display", in visualizations such as vis-2; its size follows the display of the clock
 
@@ -69,10 +69,6 @@ Only **AWTRIX NG** is supported (not AWTRIX 3). The [awtrix-light](https://githu
 ### 0.1.0 (2026-12-10)
 
 - (patricknitsch) New state `info.unreachable` for vis and iot, the inverse of `info.online`
-
-### 0.0.3 (2026-12-04)
-
-- (patricknitsch) Add NPM Release
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
